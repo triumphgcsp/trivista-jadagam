@@ -77,7 +77,7 @@
     for (const ch of s) {
       const c = ch.codePointAt(0);
       if (ch === "ॐ") o += OM[l];
-      else if ((c >= 0x0901 && c <= 0x094d) || (c >= 0x0960 && c <= 0x096f) || c === 0x0950) o += String.fromCodePoint(c + OFF[l]);
+      else if ((c >= 0x0901 && c <= 0x094d) || (c >= 0x0960 && c <= 0x096f && c !== 0x0964 && c !== 0x0965) || c === 0x0950) o += String.fromCodePoint(c + OFF[l]);
       else if (c === 0x093c) { /* nukta */ }
       else o += ch;
     }
@@ -180,4 +180,5 @@
   new MutationObserver(() => { if (root.classList.contains("on")) { render(); rendered = lang; } else rendered = null; })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   globalThis.__bhaktiTamil = tamil;
+  globalThis.__conv = conv;
 })();
