@@ -67,7 +67,7 @@ h2 { font-family: 'Noto Serif Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', '
 .cell { border: 0.6px solid #a8875a; padding: 3px 4px; font-size: 13pt; line-height: 1.3; font-weight: 700; position: relative; }
 .cell .s { position: absolute; right: 3px; bottom: 1px; font-size: 8.5pt; color: #6b5532; font-weight: 600; }
 .cell .l { color: #9e1b1b; }
-.center { grid-column: 2/4; grid-row: 2/4; display: flex; flex-direction: column; align-items: center;
+.center { grid-column: 2/4; grid-row: 2/4; display: flex; flex-direction: column; align-items: center; text-align: center;
           justify-content: center; font-family: 'Noto Serif Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Devanagari', serif; font-size: 15pt; font-weight: 700; }
 .center small { font-family: 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Devanagari'; font-size: 10pt; font-weight: 600; }
 table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
