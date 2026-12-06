@@ -378,3 +378,11 @@ a.primary.sm, a.ghost.sm { display: inline-block; text-decoration: none; padding
 table.av { border-collapse: collapse; font-size: .78rem; }
 table.av th, table.av td { border: 1px solid var(--line); padding: 2px 4px; text-align: center; }
 .chart .p.av-hi { color: #1f5a28; font-size: 1.3rem; } .chart .p.av-lo { color: #8a1c15; font-size: 1.1rem; }
+
+/* TRIVISTA AI chat */
+.ai-chat { margin-top: 12px; }
+.chat-log { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.chat-log .msg { padding: 8px 11px; border-radius: 10px; line-height: 1.55; max-width: 92%; }
+.chat-log .msg.user { align-self: flex-end; background: #f7e6bf; }
+.chat-log .msg.assistant { align-self: flex-start; background: #fffaf0; border: 1px solid var(--line); }
+.chat-form { display: flex; gap: 6px; } .chat-form input { flex: 1; min-width: 0; }

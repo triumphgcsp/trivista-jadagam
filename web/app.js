@@ -183,7 +183,7 @@ function ampm(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 function renderChart(d) {
-  lastChart = d; $("#ai-btn").textContent = AI_TX()[0]; $("#ai-box").hidden = true;
+  lastChart = d; $("#ai-btn").textContent = AI_TX()[0]; $("#ai-box").hidden = true; aiChatReset();
   $("#result").hidden = false;
   const s = d.summary;
   $("#summary").innerHTML = `
@@ -334,6 +334,68 @@ $("#ai-btn").addEventListener("click", async () => {
     <textarea readonly rows="6" style="width:100%">${esc(text)}</textarea><p class="muted small">⚠ ${esc(x[2])}</p>`;
   $("#ai-copy").onclick = copy;
 });
+
+// ---------- TRIVISTA AI chat (Cloudflare Worker in worker/trivista-ai.js; hidden until its address is set) ----------
+const TRIVISTA_AI_URL = "";
+const CHAT_TX = {
+  ta: { title: "🤖 TRIVISTA AI ஜோதிடர்", ph: "உங்கள் கேள்வியை எழுதுங்கள்…", send: "அனுப்பு", wait: "யோசிக்கிறது…", you: "நீங்கள்",
+    limit: "இன்றைய இலவச AI அளவு முடிந்தது. நாளை முயலவும், அல்லது மேலே உள்ள 'AI ஜோதிடரிடம் கேள்' பொத்தானைப் பயன்படுத்தவும்.", fail: "பதில் கிடைக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயலவும்.",
+    note: "TRIVISTA AI உங்கள் ஜாதகத்தை விளக்க மட்டுமே; பதில்கள் வழிகாட்டல் மட்டுமே. உரையாடல் எங்கும் சேமிக்கப்படுவதில்லை.",
+    q: ["என் தொழில் எப்படி இருக்கும்?", "திருமணம் எப்போது நடக்கும்?", "இப்போதைய தசை-புக்தி பலன் என்ன?", "எனக்கு ஏற்ற பரிகாரம் என்ன?"] },
+  en: { title: "🤖 TRIVISTA AI astrologer", ph: "Type your question…", send: "Send", wait: "Thinking…", you: "You",
+    limit: "Today's free AI limit is used up. Try tomorrow, or use the 'Ask an AI astrologer' button above.", fail: "No answer came back. Please try again in a little while.",
+    note: "TRIVISTA AI only explains your chart; answers are guidance. Nothing is saved.",
+    q: ["How will my career go?", "When will I marry?", "What does my current dasa-bhukti bring?", "Which remedy suits me?"] },
+  te: { title: "🤖 TRIVISTA AI జ్యోతిష్కుడు", ph: "మీ ప్రశ్న రాయండి…", send: "పంపు", wait: "ఆలోచిస్తోంది…", you: "మీరు",
+    limit: "నేటి ఉచిత AI పరిమితి ముగిసింది. రేపు ప్రయత్నించండి, లేదా పై 'AI జ్యోతిష్కుడిని అడగండి' బటన్ వాడండి.", fail: "సమాధానం రాలేదు. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
+    note: "TRIVISTA AI మీ జాతకాన్ని వివరిస్తుంది మాత్రమే; సమాధానాలు మార్గదర్శనం మాత్రమే. ఏదీ సేవ్ చేయబడదు.",
+    q: ["నా వృత్తి ఎలా ఉంటుంది?", "వివాహం ఎప్పుడు?", "ప్రస్తుత దశ-భుక్తి ఫలితం ఏమిటి?", "నాకు తగిన పరిహారం ఏమిటి?"] },
+  kn: { title: "🤖 TRIVISTA AI ಜ್ಯೋತಿಷಿ", ph: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ…", send: "ಕಳುಹಿಸಿ", wait: "ಯೋಚಿಸುತ್ತಿದೆ…", you: "ನೀವು",
+    limit: "ಇಂದಿನ ಉಚಿತ AI ಮಿತಿ ಮುಗಿದಿದೆ. ನಾಳೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಮೇಲಿನ 'AI ಜ್ಯೋತಿಷಿಯನ್ನು ಕೇಳಿ' ಬಟನ್ ಬಳಸಿ.", fail: "ಉತ್ತರ ಬರಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    note: "TRIVISTA AI ನಿಮ್ಮ ಜಾತಕವನ್ನು ವಿವರಿಸುತ್ತದೆ ಮಾತ್ರ; ಉತ್ತರಗಳು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಏನೂ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+    q: ["ನನ್ನ ವೃತ್ತಿ ಹೇಗಿರುತ್ತದೆ?", "ಮದುವೆ ಯಾವಾಗ?", "ಈಗಿನ ದಶೆ-ಭುಕ್ತಿ ಫಲ ಏನು?", "ನನಗೆ ಸೂಕ್ತ ಪರಿಹಾರ ಯಾವುದು?"] },
+  ml: { title: "🤖 TRIVISTA AI ജ്യോതിഷി", ph: "നിങ്ങളുടെ ചോദ്യം എഴുതുക…", send: "അയയ്ക്കുക", wait: "ചിന്തിക്കുന്നു…", you: "നിങ്ങൾ",
+    limit: "ഇന്നത്തെ സൗജന്യ AI പരിധി കഴിഞ്ഞു. നാളെ ശ്രമിക്കുക, അല്ലെങ്കിൽ മുകളിലെ 'AI ജ്യോതിഷിയോട് ചോദിക്കുക' ബട്ടൺ ഉപയോഗിക്കുക.", fail: "മറുപടി കിട്ടിയില്ല. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
+    note: "TRIVISTA AI നിങ്ങളുടെ ജാതകം വിശദീകരിക്കുക മാത്രം; ഉത്തരങ്ങൾ മാർഗ്ഗനിർദ്ദേശം മാത്രം. ഒന്നും സൂക്ഷിക്കുന്നില്ല.",
+    q: ["എന്റെ തൊഴിൽ എങ്ങനെയാകും?", "വിവാഹം എപ്പോൾ?", "ഇപ്പോഴത്തെ ദശ-അപഹാര ഫലം എന്ത്?", "എനിക്ക് യോജിച്ച പരിഹാരം എന്ത്?"] },
+  hi: { title: "🤖 TRIVISTA AI ज्योतिषी", ph: "अपना प्रश्न लिखें…", send: "भेजें", wait: "सोच रहा है…", you: "आप",
+    limit: "आज की मुफ़्त AI सीमा समाप्त हो गई। कल प्रयास करें, या ऊपर 'AI ज्योतिषी से पूछें' बटन का उपयोग करें।", fail: "उत्तर नहीं मिला। थोड़ी देर बाद फिर प्रयास करें।",
+    note: "TRIVISTA AI केवल आपकी कुंडली समझाता है; उत्तर केवल मार्गदर्शन हैं। कुछ भी सहेजा नहीं जाता।",
+    q: ["मेरा करियर कैसा रहेगा?", "मेरा विवाह कब होगा?", "वर्तमान दशा-अंतर्दशा का फल क्या है?", "मेरे लिए कौन सा उपाय ठीक है?"] },
+};
+let chatLog = [];
+function aiChatReset() {
+  const box = $("#ai-chat");
+  chatLog = [];
+  if (!TRIVISTA_AI_URL || !lastChart) { box.hidden = true; return; }
+  const c = CHAT_TX[lang] || CHAT_TX.en;
+  box.hidden = false;
+  box.innerHTML = `<h3>${c.title}</h3><div class="chat-log" id="chat-log"></div>
+    <div class="tagrow">${c.q.map((q) => `<button class="tag" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <form class="chat-form" id="chat-form"><input id="chat-in" maxlength="400" placeholder="${esc(c.ph)}" autocomplete="off"><button class="primary" id="chat-send">${c.send}</button></form>
+    <p class="muted small">⚠ ${esc(c.note)}</p>`;
+  box.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => aiAsk(b.dataset.q)));
+  $("#chat-form").onsubmit = (e) => { e.preventDefault(); const v = $("#chat-in").value.trim(); if (v) { $("#chat-in").value = ""; aiAsk(v); } };
+}
+function drawChat(pending) {
+  const c = CHAT_TX[lang] || CHAT_TX.en;
+  $("#chat-log").innerHTML = chatLog.map((m) => `<div class="msg ${m.role}">${m.role === "user" ? `<b>${c.you}:</b> ` : ""}${esc(m.content).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</div>`).join("")
+    + (pending ? `<div class="msg assistant muted">${c.wait}</div>` : "");
+  $("#chat-log").scrollTop = 1e9;
+}
+async function aiAsk(q) {
+  const c = CHAT_TX[lang] || CHAT_TX.en, btn = $("#chat-send");
+  if (btn.disabled) return;
+  chatLog.push({ role: "user", content: q }); drawChat(true); btn.disabled = true;
+  try {
+    const r = await fetch(TRIVISTA_AI_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lang, chart: aiPrompt(lastChart).split("\n\n").slice(1).join("\n\n"), messages: chatLog.filter((m) => !m.err) }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.reply) chatLog.push({ role: "assistant", content: j.reply });
+    else chatLog.push({ role: "assistant", content: j.error === "limit" ? c.limit : c.fail, err: true });
+  } catch (e) { chatLog.push({ role: "assistant", content: c.fail, err: true }); }
+  btn.disabled = false; drawChat(false);
+}
 // ---------- Porutham ----------
 let lists = null;
 async function fillMatchSelects() {
