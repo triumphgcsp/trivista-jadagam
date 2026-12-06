@@ -316,3 +316,8 @@ details.stotra summary { cursor: pointer; font-weight: 700; color: var(--kumkum)
 .st-body .verse { line-height: 1.9; margin: 8px 0; font-size: 1.05rem; }
 .st-body .vn { color: var(--ink-soft); font-size: .8rem; }
 .st-body h4 { margin: 12px 0 4px; color: var(--ink-soft); }
+
+/* Gita and Kural */
+.k-lines, .g-lines { font-size: 1.2rem; line-height: 1.8; font-weight: 700; color: var(--kumkum); margin: 6px 0; }
+.kural p, .gverse p { margin: 6px 0; }
+#books .leaf-card { margin-bottom: 12px; }
