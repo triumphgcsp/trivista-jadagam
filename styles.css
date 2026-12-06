@@ -366,3 +366,15 @@ a.primary.sm, a.ghost.sm { display: inline-block; text-decoration: none; padding
 .tag.on { background: var(--turmeric); border-color: var(--kumkum); font-weight: 700; }
 .tag.clr { background: #f6d5cf; color: #8a1c15; }
 #shiva h4 { margin: 10px 0 2px; color: var(--ink-soft); }
+
+/* Chart extras: yogas, Ashtakavarga */
+.dosham-absent { border-left-color: #2e7d32; }
+.yoga-g { border-left-color: #2e7d32; } .yoga-m { border-left-color: #c98a12; } .yoga-c { border-left-color: #a3221b; }
+.yoga-cancel { opacity: .8; }
+.dosham ul { margin: .3rem 0 0; padding-left: 1.1rem; font-size: .9rem; }
+#extras .leaf-card { margin-top: 12px; }
+#extras select { margin: 4px 0 8px; }
+.tablewrap { overflow-x: auto; }
+table.av { border-collapse: collapse; font-size: .78rem; }
+table.av th, table.av td { border: 1px solid var(--line); padding: 2px 4px; text-align: center; }
+.chart .p.av-hi { color: #1f5a28; font-size: 1.3rem; } .chart .p.av-lo { color: #8a1c15; font-size: 1.1rem; }

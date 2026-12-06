@@ -205,6 +205,7 @@ function renderChart(d) {
     <div class="dosham dosham-${it.status}"><div class="dosham-head"><b>${esc(it.name)}</b><span class="dosham-badge">${esc(it.status_text)}</span></div>
       <ul>${it.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}${it.cancellations.map((r) => `<li class="ok">✓ ${esc(r)}</li>`).join("")}</ul></div>`).join("")
     + `<p class="dosham-note">⚠ ${esc(ds0.note)}</p>`;
+  renderExtrasChart(d);
   const areas = (list) => `<div class="areas">${list.map((a) =>
     `<div class="area area-${a.key}"><div class="k">${esc(a.label)}</div><p>${esc(a.text)}</p></div>`).join("")}</div>`;
   const fc = d.forecast;
@@ -256,6 +257,39 @@ $("#pdf-btn").addEventListener("click", async () => {
 });
 
 
+
+// Sade Sati, Kaal Sarp, yogas, divisional charts and Ashtakavarga (engine chartExtras).
+let vargaPick = 10;
+function renderExtrasChart(d) {
+  const box = $("#extras"), x = d.extras;
+  if (!x) { box.innerHTML = ""; return; }
+  const sa = x.saturn, ks = x.kaal_sarp, yg = x.yogas, av = x.ashtakavarga;
+  const satHtml = `<div class="leaf-card"><h3>🪐 ${esc(sa.title)}</h3>
+    ${sa.running.length ? sa.running.map((r) => `<div class="dosham dosham-present"><b>${esc(sa.now_label)}: ${esc(r.name)}</b>${r.phase ? ` · ${esc(r.phase)}` : ""}<br>${esc(r.from)} → ${esc(r.to)}</div>`).join("")
+      : `<div class="dosham dosham-absent">${esc(sa.none_text)}</div>`}
+    <ul>${sa.next.map((n) => `<li>${esc(sa.next_label)} ${esc(n.name)}: ${esc(n.from)} → ${esc(n.to)}</li>`).join("")}</ul>
+    <details><summary>${esc(sa.life_label)}</summary><ul>${sa.life.map((b) => `<li>${esc(b.from)} → ${esc(b.to)}</li>`).join("")}</ul></details></div>`;
+  const ksHtml = `<div class="leaf-card"><h3>🐍 ${esc(ks.title)}</h3>
+    <div class="dosham ${ks.status === "no" ? "dosham-absent" : "dosham-present"}"><b>${esc(ks.text)}</b>${ks.type ? `<br>${esc(ks.type)}` : ""}</div>
+    <p class="dosham-note">⚠ ${esc(ks.note)}</p></div>`;
+  const ygHtml = `<div class="leaf-card"><h3>✨ ${esc(yg.title)}</h3>${yg.items.length ? yg.items.map((y) => `
+    <div class="dosham yoga-${y.kind}${y.cancelled ? " yoga-cancel" : ""}"><b>${esc(y.name)}</b> · ${esc(y.meaning)}
+      <ul>${y.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>`).join("") : `<p>${esc(yg.none)}</p>`}</div>`;
+  const vHtml = `<div class="leaf-card"><h3>🔢 ${esc(x.vargas.title)}</h3>
+    <select id="varga-pick">${x.vargas.list.map((v) => `<option value="${v.n}" ${v.n === vargaPick ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select>
+    <div class="chart" id="varga-chart"></div></div>`;
+  const avHtml = `<div class="leaf-card"><h3>📊 ${esc(av.title)}</h3><div class="chart" id="sav-chart"></div>
+    <details><summary>${esc(av.total_label)}: ${av.sav.reduce((a, b) => a + b, 0)}</summary><div class="tablewrap"><table class="av"><tr><th></th>${d.rasi_names.map((r) => `<th>${esc(r.slice(0, 3))}</th>`).join("")}<th>${esc(av.total_label)}</th></tr>
+      ${av.bav.map((b) => `<tr><td>${esc(b.name)}</td>${b.row.map((v) => `<td>${v}</td>`).join("")}<td><b>${b.total}</b></td></tr>`).join("")}
+      <tr><td><b>SAV</b></td>${av.sav.map((v) => `<td><b>${v}</b></td>`).join("")}<td><b>${av.sav.reduce((a, b) => a + b, 0)}</b></td></tr></table></div></details>
+    <p class="dosham-note">${esc(av.note)}</p></div>`;
+  box.innerHTML = satHtml + ksHtml + ygHtml + `<div class="charts">${vHtml}${avHtml}</div><p class="dosham-note">⚠ ${esc(x.note)}</p>`;
+  const drawV = () => { const v = x.vargas.list.find((q) => q.n === vargaPick); chartGrid($("#varga-chart"), v.chart, d.rasi_names, v.label.split(" ")[0], d.name); };
+  drawV();
+  $("#varga-pick").onchange = (e) => { vargaPick = +e.target.value; drawV(); };
+  chartGrid($("#sav-chart"), Object.fromEntries(av.sav.map((v, i) => [i, [String(v)]])), d.rasi_names, "SAV", String(av.sav.reduce((a, b) => a + b, 0)));
+  $("#sav-chart").querySelectorAll(".cell .p").forEach((el) => { const n = +el.textContent; el.classList.add(n >= 28 ? "av-hi" : "av-lo"); });
+}
 // ---------- Ask AI: the chart is calculated here; any AI app only explains it ----------
 let lastChart = null;
 const AI_TX = () => ({
