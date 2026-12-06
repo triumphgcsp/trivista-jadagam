@@ -33,6 +33,12 @@ function chart(T, boxes, names, title, sub) {
   return `<div class="chart">${out}</div>`;
 }
 
+function doshamHtml(D) {
+  return `<h2>${e(D.title)}</h2>` + D.items.map((it) => `<div class="dsm ${it.status}"><b>${e(it.name)}</b> <span class="dsb">${e(it.status_text)}</span>`
+    + `<ul>${it.reasons.map((r) => `<li>${e(r)}</li>`).join("")}${it.cancellations.map((r) => `<li class="ok">✓ ${e(r)}</li>`).join("")}</ul></div>`).join("")
+    + `<p class="dnote">⚠ ${e(D.note)}</p>`;
+}
+
 export function buildHtml(c, lang, T) {
   const L = T.report.labels[lang] || T.report.labels.ta;
   const RETRO = T.report.retro[lang] ?? " (R)";
@@ -75,6 +81,7 @@ export function buildHtml(c, lang, T) {
 ${chart(T, c.navamsa_chart, c.rasi_names, L.navamsa, c.name)}</div>
 <h2>${L.planets}</h2>
 <table><tr><th>${L.planet}</th><th>${L.rasi}</th><th>${L.degree}</th><th>${L.star}</th><th>${L.padam}</th><th>${L.navamsa}</th></tr>${planets}</table>
+${doshamHtml(c.dosham)}
 <h2>${L.forecast}</h2>
 <p>${fc.from} – ${fc.to}</p>
 ${fcRows}

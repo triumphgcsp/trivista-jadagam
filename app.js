@@ -193,6 +193,11 @@ function renderChart(d) {
     `<tr><th>${t("h_planet")}</th><th>${t("h_rasi")}</th><th>${t("h_deg")}</th><th>${t("h_star")}</th><th>${t("h_pada")}</th><th>${t("h_nav")}</th></tr>` +
     d.planets.map((p) => `<tr><td>${esc(p.name)}${p.retrograde ? (({ ta: " (வ)", te: " (వ)", kn: " (ವ)", ml: " (വ)", hi: " (व)" })[lang] || " (R)") : ""}</td><td>${esc(p.rasi)}</td><td>${esc(p.degree)}</td><td>${esc(p.nakshatra)}</td><td>${p.padam}</td><td>${esc(p.navamsa)}</td></tr>`).join("");
   $("#balance").textContent = t("balance")(d.balance);
+  const ds0 = d.dosham;
+  $("#dosham").innerHTML = `<h3>${esc(ds0.title)}</h3>` + ds0.items.map((it) => `
+    <div class="dosham dosham-${it.status}"><div class="dosham-head"><b>${esc(it.name)}</b><span class="dosham-badge">${esc(it.status_text)}</span></div>
+      <ul>${it.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}${it.cancellations.map((r) => `<li class="ok">✓ ${esc(r)}</li>`).join("")}</ul></div>`).join("")
+    + `<p class="dosham-note">⚠ ${esc(ds0.note)}</p>`;
   const areas = (list) => `<div class="areas">${list.map((a) =>
     `<div class="area area-${a.key}"><div class="k">${esc(a.label)}</div><p>${esc(a.text)}</p></div>`).join("")}</div>`;
   const fc = d.forecast;

@@ -273,8 +273,55 @@ export function buildChart(inp, nowMs = Date.now()) {
     balance: { lord: PL[bal.lord], years: bal.years, months: bal.months, days: bal.days },
     rasi_chart: str(rasiBoxes), navamsa_chart: str(navBoxes), rasi_names: RS, planets, dasas,
     forecast: { years: FORECAST_YEARS, from: localDate(nowMs, tz), to: localDate(horizon, tz), periods: forecast },
+    dosham: doshamCheck(Object.fromEntries(c.bodies.map((b) => [b.key, b.rasi])), lang, PL, RS),
     disclaimer: T.disclaimer[lang],
   };
+}
+
+// ---------- dosham.py ----------
+const MARS_HOUSES = [2, 4, 7, 8, 12], NODE_HOUSES = [1, 2, 7, 8], MARS_OWN = [0, 7, 9], MARS_FREE_LAGNA = [3, 4];
+const HOUSE_SIGN_EXCEPTION = { 2: [2, 5], 4: [0, 7], 7: [3, 9], 8: [8, 11], 12: [1, 6] };
+const houseFrom = (p, ref) => mod(p - ref, 12) + 1;
+const guruTouches = (t, g) => (t === g ? "with" : [5, 7, 9].includes(houseFrom(t, g)) ? "aspect" : null);
+function doshamCheck(R0, lang, P, R) {
+  const X = T.dosham[lang] || T.dosham.ta;
+  const f = (k, o) => fill(X[k], o);
+  const item = (key, found, reasons, cancels, noneKey) => {
+    const status = !found.length ? "none" : cancels.length ? "cancelled" : "present";
+    return { key, name: X[key], status, status_text: X[status], reasons: found.length ? reasons : [X[noneKey]], cancellations: cancels };
+  };
+  const mars = R0.mars, guru = R0.jupiter;
+  let found = [], reasons = [], cancels = [];
+  for (const ref of ["lagna", "moon", "venus"]) {
+    const n = houseFrom(mars, R0[ref]);
+    if (MARS_HOUSES.includes(n)) { found.push([ref, n]); reasons.push(f("house", { ref: P[ref], n, planet: P.mars })); }
+  }
+  if (found.length) {
+    if (MARS_FREE_LAGNA.includes(R0.lagna)) cancels.push(f("c_lagna", { sign: R[R0.lagna] }));
+    if (MARS_OWN.includes(mars)) cancels.push(f("c_own", { planet: P.mars, sign: R[mars] }));
+    for (const o of ["jupiter", "moon"]) if (mars === R0[o]) cancels.push(f("c_with", { planet: P.mars, other: P[o] }));
+    if (guruTouches(mars, guru) === "aspect") cancels.push(f("c_aspect", { planet: P.mars, other: P.jupiter }));
+    if (!cancels.length) {
+      for (const [ref, n] of found) if (HOUSE_SIGN_EXCEPTION[n].includes(mars)) cancels.push(f("c_house_sign", { ref: P[ref], n, sign: R[mars] }));
+      if (cancels.length < found.length) cancels = [];
+    }
+  }
+  const sevvai = item("sevvai", found, reasons, cancels, "none_sevvai");
+  found = []; reasons = []; cancels = [];
+  for (const node of ["rahu", "ketu"]) for (const ref of ["lagna", "moon"]) {
+    const n = houseFrom(R0[node], R0[ref]);
+    if (NODE_HOUSES.includes(n)) { found.push([node, ref, n]); reasons.push(f("house", { ref: P[ref], n, planet: P[node] })); }
+  }
+  if (found.length) {
+    const nodes = ["rahu", "ketu"].filter((k) => found.some((x) => x[0] === k));
+    for (const node of nodes) {
+      const how = guruTouches(R0[node], guru);
+      if (how === "with") cancels.push(f("c_with", { planet: P[node], other: P.jupiter }));
+      else if (how === "aspect") cancels.push(f("c_aspect", { planet: P[node], other: P.jupiter }));
+    }
+    if (cancels.length < nodes.length) cancels = [];
+  }
+  return { title: X.title, items: [sevvai, item("rahu_ketu", found, reasons, cancels, "none_rahu_ketu")], note: X.note };
 }
 
 // ---------- panchang.py ----------

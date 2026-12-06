@@ -210,3 +210,14 @@ fieldset.person legend { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "N
 .area p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; }
 .area-remedy { background: rgba(217,154,32,.15); }
 .fc-item details summary, .dasa-areas summary { cursor: pointer; font-weight: 600; margin-top: 6px; color: var(--kumkum, #9b1c18); }
+
+/* Dosham check */
+.dosham { border-left: 4px solid #b8860b; background: rgba(255,250,235,.7); border-radius: 8px; padding: .55rem .8rem; margin: .5rem 0; }
+.dosham-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.dosham-badge { font-weight: 700; font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; background: #e9dcb8; }
+.dosham ul { margin: .35rem 0 0; padding-left: 1.2rem; font-size: .92rem; }
+.dosham li.ok { color: #2f6b2f; list-style: none; margin-left: -1.1rem; }
+.dosham-none { border-left-color: #2f7a3a; } .dosham-none .dosham-badge { background: #d6ecd2; color: #1f5a28; }
+.dosham-present { border-left-color: #a3221b; } .dosham-present .dosham-badge { background: #f6d5cf; color: #8a1c15; }
+.dosham-cancelled { border-left-color: #c98a12; } .dosham-cancelled .dosham-badge { background: #f7e6bf; color: #7a5208; }
+.dosham-note { font-size: .85rem; color: #7a3b12; background: #fff3dc; border: 1px dashed #d9a441; border-radius: 8px; padding: .45rem .7rem; margin: .6rem 0 0; }
