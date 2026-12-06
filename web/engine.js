@@ -225,6 +225,246 @@ function checkBirth(inp) {
   checkTz(inp.tz);
 }
 
+// ---------- chart extras: Saturn cycle (Sade Sati), Kaal Sarp, yogas, divisional charts, Ashtakavarga ----------
+// Browser only. Rules are the common textbook (Parashara) forms; results are for guidance and need an astrologer.
+const XL = ["ta", "en", "te", "kn", "ml", "hi"];
+const XT = {
+  head_sat: ["சனி நிலை (ஏழரைச் சனி, அஷ்டமச் சனி)", "Saturn cycle (Sade Sati, Ashtama Sani)", "శని స్థితి (ఏలినాటి శని, అష్టమ శని)", "ಶನಿ ಸ್ಥಿತಿ (ಸಾಡೇಸಾತಿ, ಅಷ್ಟಮ ಶನಿ)", "ശനി സ്ഥിതി (ഏഴരശ്ശനി, അഷ്ടമശ്ശനി)", "शनि स्थिति (साढ़ेसाती, अष्टम शनि)"],
+  sade: ["ஏழரைச் சனி", "Sade Sati", "ఏలినాటి శని", "ಸಾಡೇಸಾತಿ", "ഏഴരശ്ശനി", "साढ़ेसाती"],
+  ashtama: ["அஷ்டமச் சனி", "Ashtama Sani (8th)", "అష్టమ శని", "ಅಷ್ಟಮ ಶನಿ", "അഷ്ടമശ്ശനി", "अष्टम शनि (ढैया)"],
+  ardha: ["அர்த்தாஷ்டமச் சனி", "Ardhashtama Sani (4th)", "అర్ధాష్టమ శని", "ಅರ್ಧಾಷ್ಟಮ ಶನಿ", "അർദ്ധാഷ്ടമശ്ശനി", "अर्धाष्टम शनि (कंटक)"],
+  now_in: ["இப்போது நடப்பது", "Running now", "ఇప్పుడు నడుస్తోంది", "ಈಗ ನಡೆಯುತ್ತಿದೆ", "ഇപ്പോൾ നടക്കുന്നു", "अभी चल रहा है"],
+  none_now: ["இப்போது ஏழரை, அஷ்டம, அர்த்தாஷ்டமச் சனி எதுவும் இல்லை", "None of these is running now", "ఇప్పుడు ఇవేవీ నడవడం లేదు", "ಈಗ ಇವುಗಳಲ್ಲಿ ಯಾವುದೂ ನಡೆಯುತ್ತಿಲ್ಲ", "ഇപ്പോൾ ഇവയൊന്നും നടക്കുന്നില്ല", "अभी इनमें से कोई नहीं चल रहा"],
+  phase: [["விரய (12-ஆம்) பகுதி", "ஜென்ம (1-ஆம்) பகுதி", "பாத (2-ஆம்) பகுதி"], ["rising phase (12th)", "peak phase (over Moon)", "setting phase (2nd)"],
+    ["వ్యయ (12వ) దశ", "జన్మ (1వ) దశ", "పాద (2వ) దశ"], ["ವ್ಯಯ (12ನೇ) ಹಂತ", "ಜನ್ಮ (1ನೇ) ಹಂತ", "ಪಾದ (2ನೇ) ಹಂತ"], ["വ്യയ (12-ാം) ഘട്ടം", "ജന്മ (1-ാം) ഘട്ടം", "പാദ (2-ാം) ഘട്ടം"], ["उदय चरण (12वाँ)", "शिखर चरण (चंद्र पर)", "अस्त चरण (दूसरा)"]],
+  life: ["வாழ்நாளில் ஏழரைச் சனி காலங்கள்", "Sade Sati periods in this life", "జీవితంలో ఏలినాటి శని కాలాలు", "ಜೀವನದ ಸಾಡೇಸಾತಿ ಕಾಲಗಳು", "ജീവിതത്തിലെ ഏഴരശ്ശനി കാലങ്ങൾ", "जीवन में साढ़ेसाती काल"],
+  next: ["அடுத்து", "Next", "తదుపరి", "ಮುಂದಿನ", "അടുത്തത്", "अगला"],
+  head_ks: ["கால சர்ப்ப தோஷம்", "Kaal Sarp dosham", "కాలసర్ప దోషం", "ಕಾಲಸರ್ಪ ದೋಷ", "കാലസർപ്പ ദോഷം", "कालसर्प दोष"],
+  ks_yes: ["உண்டு: ஏழு கிரகங்களும் ராகு-கேது அச்சின் ஒரு பக்கமே உள்ளன", "Present: all seven planets lie on one side of the Rahu-Ketu axis", "ఉంది: ఏడు గ్రహాలూ రాహు-కేతు అక్షానికి ఒకే వైపు ఉన్నాయి", "ಇದೆ: ಏಳು ಗ್ರಹಗಳೂ ರಾಹು-ಕೇತು ಅಕ್ಷದ ಒಂದೇ ಬದಿಯಲ್ಲಿವೆ", "ഉണ്ട്: ഏഴ് ഗ്രഹങ്ങളും രാഹു-കേതു അച്ചുതണ്ടിന്റെ ഒരേ വശത്താണ്", "है: सातों ग्रह राहु-केतु अक्ष के एक ही ओर हैं"],
+  ks_part: ["பகுதி: ஒரு கிரகம் மட்டும் வெளியே உள்ளது", "Partial: only one planet is outside", "పాక్షికం: ఒక గ్రహం మాత్రమే బయట ఉంది", "ಭಾಗಶಃ: ಒಂದೇ ಗ್ರಹ ಹೊರಗಿದೆ", "ഭാഗികം: ഒരു ഗ്രഹം മാത്രം പുറത്ത്", "आंशिक: केवल एक ग्रह बाहर है"],
+  ks_no: ["இல்லை: கிரகங்கள் ராகு-கேது அச்சின் இரு பக்கமும் உள்ளன", "Not present: planets are on both sides of the Rahu-Ketu axis", "లేదు: గ్రహాలు రాహు-కేతు అక్షానికి రెండు వైపులా ఉన్నాయి", "ಇಲ್ಲ: ಗ್ರಹಗಳು ರಾಹು-ಕೇತು ಅಕ್ಷದ ಎರಡೂ ಬದಿಗಳಲ್ಲಿವೆ", "ഇല്ല: ഗ്രഹങ്ങൾ രാഹു-കേതു അച്ചുതണ്ടിന്റെ ഇരുവശത്തുമുണ്ട്", "नहीं: ग्रह राहु-केतु अक्ष के दोनों ओर हैं"],
+  ks_type: ["வகை", "Type", "రకం", "ವಿಧ", "തരം", "प्रकार"],
+  ks_note: ["தமிழ் வழக்கில் இது எல்லோராலும் ஏற்கப்படுவதில்லை; ஜோதிடரிடம் கலந்தாலோசிக்கவும்.", "Not every tradition (including many Tamil astrologers) accepts this dosham; please consult an astrologer.",
+    "అన్ని సంప్రదాయాలు దీన్ని అంగీకరించవు; జ్యోతిష్కుడిని సంప్రదించండి.", "ಎಲ್ಲಾ ಸಂಪ್ರದಾಯಗಳು ಇದನ್ನು ಒಪ್ಪುವುದಿಲ್ಲ; ಜ್ಯೋತಿಷಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.", "എല്ലാ പാരമ്പര്യങ്ങളും ഇത് അംഗീകരിക്കുന്നില്ല; ജ്യോതിഷിയെ സമീപിക്കുക.", "सभी परंपराएँ इस दोष को नहीं मानतीं; ज्योतिषी से परामर्श करें।"],
+  head_yoga: ["ஜாதகத்தில் உள்ள யோகங்கள்", "Yogas in this chart", "జాతకంలోని యోగాలు", "ಜಾತಕದ ಯೋಗಗಳು", "ജാതകത്തിലെ യോഗങ്ങൾ", "कुंडली के योग"],
+  no_yoga: ["பொதுவான யோகங்கள் எதுவும் காணப்படவில்லை", "None of the common yogas found", "సాధారణ యోగాలు ఏవీ కనబడలేదు", "ಸಾಮಾನ್ಯ ಯೋಗಗಳು ಕಂಡುಬಂದಿಲ್ಲ", "സാധാരണ യോഗങ്ങളൊന്നും കണ്ടില്ല", "कोई सामान्य योग नहीं मिला"],
+  head_varga: ["வர்க்கச் சக்கரங்கள்", "Divisional charts", "వర్గ చక్రాలు", "ವರ್ಗ ಚಕ್ರಗಳು", "വർഗ്ഗ ചക്രങ്ങൾ", "वर्ग कुंडलियाँ"],
+  head_av: ["அஷ்டகவர்க்கம் (சர்வாஷ்டகவர்க்கப் பரல்கள்)", "Ashtakavarga (Sarvashtakavarga points)", "అష్టకవర్గు (సర్వాష్టకవర్గు బిందువులు)", "ಅಷ್ಟಕವರ್ಗ (ಸರ್ವಾಷ್ಟಕವರ್ಗ ಬಿಂದುಗಳು)", "അഷ്ടകവർഗ്ഗം (സർവ്വാഷ്ടകവർഗ്ഗ ബിന്ദുക്കൾ)", "अष्टकवर्ग (सर्वाष्टकवर्ग बिंदु)"],
+  av_note: ["28-க்கு மேல் பரல் உள்ள ராசிகள் வலுவானவை; அந்த ராசிகளில் கோசாரம் நன்மை தரும் என்பது மரபு.", "Signs with more than 28 points are strong; transits through them are traditionally favourable.",
+    "28 కంటే ఎక్కువ బిందువులు ఉన్న రాశులు బలమైనవి; వాటిలో గోచారం శుభం అని సంప్రదాయం.", "28ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಿಂದುಗಳ ರಾಶಿಗಳು ಬಲಿಷ್ಠ; ಅವುಗಳಲ್ಲಿ ಗೋಚಾರ ಶುಭ ಎಂಬುದು ಸಂಪ್ರದಾಯ.",
+    "28-ൽ കൂടുതൽ ബിന്ദുക്കളുള്ള രാശികൾ ബലമുള്ളവ; അവയിലൂടെയുള്ള ഗോചാരം ശുഭമെന്ന് പാരമ്പര്യം.", "28 से अधिक बिंदु वाली राशियाँ बलवान हैं; उनमें गोचर शुभ माना जाता है।"],
+  total: ["மொத்தம்", "Total", "మొత్తం", "ಒಟ್ಟು", "ആകെ", "कुल"],
+  own: ["ஆட்சி", "own sign", "స్వక్షేత్రం", "ಸ್ವಕ್ಷೇತ್ರ", "സ്വക്ഷേത്രം", "स्वराशि"], exalt: ["உச்சம்", "exalted", "ఉచ్చ", "ಉಚ್ಚ", "ഉച്ചം", "उच्च"],
+  lagna: ["லக்னம்", "Lagnam", "లగ్నం", "ಲಗ್ನ", "ലഗ്നം", "लग्न"],
+  note: ["இவை பொதுவான நூல் விதிகளின்படி கணினி கணக்கீடு; முடிவுக்கு ஜோதிடரைக் கலந்தாலோசிக்கவும்.", "Computed by common textbook rules; please consult an astrologer before deciding anything.",
+    "సాధారణ గ్రంథ నియమాల ప్రకారం గణన; నిర్ణయానికి ముందు జ్యోతిష్కుడిని సంప్రదించండి.", "ಸಾಮಾನ್ಯ ಗ್ರಂಥ ನಿಯಮಗಳಂತೆ ಲೆಕ್ಕ; ನಿರ್ಧಾರಕ್ಕೆ ಮೊದಲು ಜ್ಯೋತಿಷಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "സാധാരണ ഗ്രന്ഥനിയമങ്ങൾ പ്രകാരമുള്ള കണക്ക്; തീരുമാനത്തിന് മുമ്പ് ജ്യോതിഷിയെ സമീപിക്കുക.", "सामान्य शास्त्रीय नियमों से गणना; निर्णय से पहले ज्योतिषी से परामर्श करें।"],
+};
+// Reason templates: {a} {b} planets/points, {n} house number, {s} sign.
+const XR = {
+  from: ["{a}: {b} முதல் {n}-ஆம் இடம்", "{a} in house {n} from {b}", "{a}: {b} నుండి {n}వ స్థానం", "{a}: {b} ನಿಂದ {n}ನೇ ಮನೆ", "{a}: {b} മുതൽ {n}-ാം ഭാവം", "{a}: {b} से {n}वाँ भाव"],
+  together: ["{a}, {b} இருவரும் {s} ராசியில்", "{a} and {b} together in {s}", "{a}, {b} కలిసి {s} రాశిలో", "{a}, {b} ಒಟ್ಟಿಗೆ {s} ರಾಶಿಯಲ್ಲಿ", "{a}, {b} ഒരുമിച്ച് {s} രാശിയിൽ", "{a} और {b} साथ में {s} राशि में"],
+  lord: ["{n}-ஆம் அதிபதி {a}", "lord of {n} ({a})", "{n}వ అధిపతి {a}", "{n}ನೇ ಅಧಿಪತಿ {a}", "{n}-ാം ഭാവാധിപൻ {a}", "{n}वें भाव का स्वामी {a}"],
+  swap: ["{a} ({s}), {b} ({t}) பரிவர்த்தனை", "{a} in {s} and {b} in {t} exchange signs", "{a} ({s}), {b} ({t}) పరివర్తన", "{a} ({s}), {b} ({t}) ಪರಿವರ್ತನೆ", "{a} ({s}), {b} ({t}) പരിവർത്തനം", "{a} ({s}) और {b} ({t}) का राशि परिवर्तन"],
+  empty: ["சந்திரனுக்கு 2, 12-ஆம் இடங்களில் கிரகம் இல்லை", "No planet in the 2nd or 12th from the Moon", "చంద్రునికి 2, 12 స్థానాల్లో గ్రహం లేదు", "ಚಂದ್ರನಿಂದ 2, 12ನೇ ಮನೆಗಳಲ್ಲಿ ಗ್ರಹ ಇಲ್ಲ", "ചന്ദ്രന്റെ 2, 12 ഭാവങ്ങളിൽ ഗ്രഹമില്ല", "चंद्र से 2रे और 12वें भाव में कोई ग्रह नहीं"],
+  cancel: ["விலக்கு: சந்திரனுக்குக் கேந்திரத்தில் கிரகம் உள்ளது", "Cancelled: a planet is in a kendra from the Moon", "రద్దు: చంద్రునికి కేంద్రంలో గ్రహం ఉంది", "ರದ್ದು: ಚಂದ್ರನಿಂದ ಕೇಂದ್ರದಲ್ಲಿ ಗ್ರಹವಿದೆ", "റദ്ദ്: ചന്ദ്രന്റെ കേന്ദ്രത്തിൽ ഗ്രഹമുണ്ട്", "भंग: चंद्र से केंद्र में ग्रह है"],
+};
+// [key, kind(g good / m mixed / c caution), names ta,en,te,kn,ml,hi, meaning ta,en,te,kn,ml,hi]
+const YOGA = {
+  gaja_kesari: ["g", ["கஜகேசரி யோகம்", "Gaja Kesari yoga", "గజకేసరి యోగం", "ಗಜಕೇಸರಿ ಯೋಗ", "ഗജകേസരി യോഗം", "गजकेसरी योग"],
+    ["புகழ், அறிவு, நல்ல பெயர்", "Fame, wisdom and good name", "కీర్తి, జ్ఞానం, మంచి పేరు", "ಕೀರ್ತಿ, ಜ್ಞಾನ, ಒಳ್ಳೆಯ ಹೆಸರು", "കീർത്തി, ജ്ഞാനം, നല്ല പേര്", "यश, बुद्धि और अच्छा नाम"]],
+  budha_aditya: ["g", ["புத-ஆதித்ய யோகம்", "Budha-Aditya yoga", "బుధాదిత్య యోగం", "ಬುಧಾದಿತ್ಯ ಯೋಗ", "ബുധാദിത്യ യോഗം", "बुधादित्य योग"],
+    ["கூர்மையான அறிவு, பேச்சுத் திறன்", "Sharp intellect and speech", "చురుకైన బుద్ధి, వాక్చాతుర్యం", "ಚುರುಕು ಬುದ್ಧಿ, ಮಾತಿನ ಕೌಶಲ", "മൂർച്ചയുള്ള ബുദ്ധി, സംസാരശേഷി", "तीव्र बुद्धि और वाणी"]],
+  chandra_mangala: ["g", ["சந்திர-மங்கள யோகம்", "Chandra-Mangala yoga", "చంద్ర-మంగళ యోగం", "ಚಂದ್ರ-ಮಂಗಳ ಯೋಗ", "ചന്ദ്ര-മംഗള യോഗം", "चंद्र-मंगल योग"],
+    ["பொருள் ஈட்டும் முயற்சி", "Drive to earn money", "ధనార్జన పట్టుదల", "ಹಣ ಗಳಿಸುವ ಛಲ", "ധനസമ്പാദന താൽപര്യം", "धन कमाने की लगन"]],
+  ruchaka: ["g", ["ருசக யோகம்", "Ruchaka yoga", "రుచక యోగం", "ರುಚಕ ಯೋಗ", "രുചക യോഗം", "रुचक योग"], ["துணிவு, தலைமை", "Courage and leadership", "ధైర్యం, నాయకత్వం", "ಧೈರ್ಯ, ನಾಯಕತ್ವ", "ധൈര്യം, നേതൃത്വം", "साहस और नेतृत्व"]],
+  bhadra: ["g", ["பத்ர யோகம்", "Bhadra yoga", "భద్ర యోగం", "ಭದ್ರ ಯೋಗ", "ഭദ്ര യോഗം", "भद्र योग"], ["கல்வி, வணிகத் திறன்", "Learning and business skill", "విద్య, వ్యాపార నైపుణ్యం", "ವಿದ್ಯೆ, ವ್ಯಾಪಾರ ಕೌಶಲ", "വിദ്യ, വ്യാപാര നൈപുണ്യം", "विद्या और व्यापार कौशल"]],
+  hamsa: ["g", ["ஹம்ச யோகம்", "Hamsa yoga", "హంస యోగం", "ಹಂಸ ಯೋಗ", "ഹംസ യോഗം", "हंस योग"], ["நல்லொழுக்கம், ஆன்மிகம்", "Good conduct and spirituality", "సత్ప్రవర్తన, ఆధ్యాత్మికత", "ಸದಾಚಾರ, ಆಧ್ಯಾತ್ಮ", "സദാചാരം, ആത്മീയത", "सदाचार और आध्यात्मिकता"]],
+  malavya: ["g", ["மாளவ்ய யோகம்", "Malavya yoga", "మాలవ్య యోగం", "ಮಾಲವ್ಯ ಯೋಗ", "മാളവ്യ യോഗം", "मालव्य योग"], ["வசதி, கலை, இனிய வாழ்க்கை", "Comfort, arts and a pleasant life", "సౌఖ్యం, కళలు", "ಸೌಖ್ಯ, ಕಲೆ", "സുഖം, കലകൾ", "सुख-सुविधा और कला"]],
+  sasa: ["g", ["சச யோகம்", "Sasa yoga", "శశ యోగం", "ಶಶ ಯೋಗ", "ശശ യോഗം", "शश योग"], ["உழைப்பால் உயர்வு, அதிகாரம்", "Rise through hard work, authority", "శ్రమతో ఉన్నతి, అధికారం", "ಶ್ರಮದಿಂದ ಏಳಿಗೆ, ಅಧಿಕಾರ", "അധ്വാനത്തിലൂടെ ഉയർച്ച, അധികാരം", "परिश्रम से उन्नति, अधिकार"]],
+  sunapha: ["g", ["சுனபா யோகம்", "Sunapha yoga", "సునఫా యోగం", "ಸುನಫಾ ಯೋಗ", "സുനഫാ യോഗം", "सुनफा योग"], ["சுய முயற்சியால் செல்வம்", "Wealth by own effort", "స్వయంకృషితో సంపద", "ಸ್ವಪ್ರಯತ್ನದಿಂದ ಸಂಪತ್ತು", "സ്വപ്രയത്നത്താൽ സമ്പത്ത്", "स्वयं के प्रयास से धन"]],
+  anapha: ["g", ["அனபா யோகம்", "Anapha yoga", "అనఫా యోగం", "ಅನಫಾ ಯೋಗ", "അനഫാ യോഗം", "अनफा योग"], ["நல்ல உடல்நலம், மதிப்பு", "Good health and respect", "మంచి ఆరోగ్యం, గౌరవం", "ಉತ್ತಮ ಆರೋಗ್ಯ, ಗೌರವ", "നല്ല ആരോഗ്യം, ബഹുമാനം", "अच्छा स्वास्थ्य और सम्मान"]],
+  durudhura: ["g", ["துருதுரா யோகம்", "Durudhura yoga", "దురుధుర యోగం", "ದುರುಧುರ ಯೋಗ", "ദുരുധുര യോഗം", "दुरुधरा योग"], ["செல்வம், வாகனம், கொடை", "Wealth, vehicles, generosity", "సంపద, వాహనాలు, దానగుణం", "ಸಂಪತ್ತು, ವಾಹನ, ದಾನಗುಣ", "സമ്പത്ത്, വാഹനം, ദാനശീലം", "धन, वाहन और उदारता"]],
+  kemadruma: ["c", ["கேமத்ரும யோகம்", "Kemadruma yoga", "కేమద్రుమ యోగం", "ಕೇಮದ್ರುಮ ಯೋಗ", "കേമദ്രുമ യോഗം", "केमद्रुम योग"], ["மன அழுத்தம், தனிமை உணர்வு (கவனம்)", "Stress or loneliness (caution)", "ఒత్తిడి, ఒంటరితనం (జాగ్రత్త)", "ಒತ್ತಡ, ಏಕಾಂಗಿತನ (ಎಚ್ಚರ)", "സമ്മർദ്ദം, ഏകാന്തത (ശ്രദ്ധ)", "तनाव या अकेलापन (सावधानी)"]],
+  vesi: ["g", ["வேசி யோகம்", "Vesi yoga", "వేశి యోగం", "ವೇಶಿ ಯೋಗ", "വേശി യോഗം", "वेशि योग"], ["நேர்மை, சமநிலை", "Honesty and balance", "నిజాయితీ, సమతుల్యం", "ಪ್ರಾಮಾಣಿಕತೆ, ಸಮತೋಲನ", "സത്യസന്ധത, സന്തുലനം", "ईमानदारी और संतुलन"]],
+  vasi: ["g", ["வாசி யோகம்", "Vasi yoga", "వాశి యోగం", "ವಾಶಿ ಯೋಗ", "വാശി യോഗം", "वाशि योग"], ["புகழ், தொண்டு மனம்", "Fame and a giving nature", "కీర్తి, దానగుణం", "ಕೀರ್ತಿ, ದಾನಗುಣ", "കീർത്തി, ദാനശീലം", "यश और दानशीलता"]],
+  ubhayachari: ["g", ["உபயசாரி யோகம்", "Ubhayachari yoga", "ఉభయచారి యోగం", "ಉಭಯಚಾರಿ ಯೋಗ", "ഉഭയചാരി യോഗം", "उभयचरी योग"], ["செல்வாக்கு, நல்ல வாழ்க்கை", "Influence and a good life", "ప్రభావం, మంచి జీవితం", "ಪ್ರಭಾವ, ಉತ್ತಮ ಜೀವನ", "സ്വാധീനം, നല്ല ജീവിതം", "प्रभाव और अच्छा जीवन"]],
+  amala: ["g", ["அமல யோகம்", "Amala yoga", "అమల యోగం", "ಅಮಲ ಯೋಗ", "അമല യോഗം", "अमल योग"], ["களங்கமற்ற புகழ், நற்பணி", "Spotless reputation, good deeds", "నిష్కళంక కీర్తి", "ನಿಷ್ಕಳಂಕ ಕೀರ್ತಿ", "കളങ്കമില്ലാത്ത കീർത്തി", "निष्कलंक यश"]],
+  adhi: ["g", ["அதி யோகம்", "Adhi yoga", "అధి యోగం", "ಅಧಿ ಯೋಗ", "അധി യോഗം", "अधि योग"], ["பதவி, வெற்றி", "Position and success", "పదవి, విజయం", "ಪದವಿ, ಯಶಸ್ಸು", "പദവി, വിജയം", "पद और सफलता"]],
+  raja: ["g", ["ராஜ யோகம் (கேந்திர-திரிகோண)", "Raja yoga (kendra-trikona)", "రాజ యోగం (కేంద్ర-త్రికోణ)", "ರಾಜ ಯೋಗ (ಕೇಂದ್ರ-ತ್ರಿಕೋಣ)", "രാജ യോഗം (കേന്ദ്ര-ത്രികോണ)", "राज योग (केंद्र-त्रिकोण)"], ["உயர்வு, அதிகாரம்", "Rise and authority", "ఉన్నతి, అధికారం", "ಏಳಿಗೆ, ಅಧಿಕಾರ", "ഉയർച്ച, അധികാരം", "उन्नति और अधिकार"]],
+  dharma_karma: ["g", ["தர்ம-கர்மாதிபதி யோகம்", "Dharma-Karmadhipati yoga", "ధర్మ-కర్మాధిపతి యోగం", "ಧರ್ಮ-ಕರ್ಮಾಧಿಪತಿ ಯೋಗ", "ധർമ്മ-കർമ്മാധിപതി യോഗം", "धर्म-कर्माधिपति योग"], ["தொழிலில் உயர்வு, நல்ல வழி", "Career success along the right path", "వృత్తిలో ఉన్నతి", "ವೃತ್ತಿಯಲ್ಲಿ ಏಳಿಗೆ", "തൊഴിലിൽ ഉയർച്ച", "करियर में उन्नति"]],
+  dhana: ["g", ["தன யோகம்", "Dhana yoga", "ధన యోగం", "ಧನ ಯೋಗ", "ധന യോഗം", "धन योग"], ["பொருள் வரவு", "Flow of money", "ధన లాభం", "ಧನ ಲಾಭ", "ധനലാഭം", "धन लाभ"]],
+  parivartana: ["m", ["பரிவர்த்தனை யோகம்", "Parivartana yoga", "పరివర్తన యోగం", "ಪರಿವರ್ತನೆ ಯೋಗ", "പരിവർത്തന യോഗം", "परिवर्तन योग"], ["இரு வீடுகள் ஒன்றையொன்று வலுப்படுத்தும்", "The two houses support each other", "రెండు భావాలు పరస్పరం బలపరుస్తాయి", "ಎರಡು ಭಾವಗಳು ಪರಸ್ಪರ ಬಲಪಡಿಸುತ್ತವೆ", "രണ്ട് ഭാവങ്ങളും പരസ്പരം ബലപ്പെടുത്തുന്നു", "दोनों भाव एक-दूसरे को बल देते हैं"]],
+  viparita: ["m", ["விபரீத ராஜ யோகம்", "Viparita Raja yoga", "విపరీత రాజ యోగం", "ವಿಪರೀತ ರಾಜ ಯೋಗ", "വിപരീത രാജ യോഗം", "विपरीत राज योग"], ["தடைகளுக்குப் பின் எதிர்பாராத உயர்வு", "Unexpected rise after obstacles", "అడ్డంకుల తర్వాత అనుకోని ఉన్నతి", "ಅಡೆತಡೆಗಳ ನಂತರ ಅನಿರೀಕ್ಷಿತ ಏಳಿಗೆ", "തടസ്സങ്ങൾക്ക് ശേഷം അപ്രതീക്ഷിത ഉയർച്ച", "बाधाओं के बाद अप्रत्याशित उन्नति"]],
+};
+const KS_NAMES = [["அனந்த", "Anant"], ["குளிக", "Kulik"], ["வாசுகி", "Vasuki"], ["சங்கபால", "Shankhpal"], ["பத்ம", "Padma"], ["மகாபத்ம", "Mahapadma"],
+  ["தக்ஷக", "Takshak"], ["கார்க்கோடக", "Karkotak"], ["சங்கசூட", "Shankhachud"], ["காதக", "Ghatak"], ["விஷதர", "Vishdhar"], ["சேஷநாக", "Sheshnag"]];
+const SIGN_LORD = ["mars", "venus", "mercury", "moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "saturn", "jupiter"];
+const OWN = { sun: [4], moon: [3], mars: [0, 7], mercury: [2, 5], jupiter: [8, 11], venus: [1, 6], saturn: [9, 10] };
+const EXALT = { sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, saturn: 6 };
+// Bhinnashtakavarga: for each planet, the houses (counted from each giver) that get a point. Givers: Sun Moon Mars Mercury Jupiter Venus Saturn Lagna.
+const BAV = {
+  sun: [[1, 2, 4, 7, 8, 9, 10, 11], [3, 6, 10, 11], [1, 2, 4, 7, 8, 9, 10, 11], [3, 5, 6, 9, 10, 11, 12], [5, 6, 9, 11], [6, 7, 12], [1, 2, 4, 7, 8, 9, 10, 11], [3, 4, 6, 10, 11, 12]],
+  moon: [[3, 6, 7, 8, 10, 11], [1, 3, 6, 7, 10, 11], [2, 3, 5, 6, 9, 10, 11], [1, 3, 4, 5, 7, 8, 10, 11], [1, 4, 7, 8, 10, 11, 12], [3, 4, 5, 7, 9, 10, 11], [3, 5, 6, 11], [3, 6, 10, 11]],
+  mars: [[3, 5, 6, 10, 11], [3, 6, 11], [1, 2, 4, 7, 8, 10, 11], [3, 5, 6, 11], [6, 10, 11, 12], [6, 8, 11, 12], [1, 4, 7, 8, 9, 10, 11], [1, 3, 6, 10, 11]],
+  mercury: [[5, 6, 9, 11, 12], [2, 4, 6, 8, 10, 11], [1, 2, 4, 7, 8, 9, 10, 11], [1, 3, 5, 6, 9, 10, 11, 12], [6, 8, 11, 12], [1, 2, 3, 4, 5, 8, 9, 11], [1, 2, 4, 7, 8, 9, 10, 11], [1, 2, 4, 6, 8, 10, 11]],
+  jupiter: [[1, 2, 3, 4, 7, 8, 9, 10, 11], [2, 5, 7, 9, 11], [1, 2, 4, 7, 8, 10, 11], [1, 2, 4, 5, 6, 9, 10, 11], [1, 2, 3, 4, 7, 8, 10, 11], [2, 5, 6, 9, 10, 11], [3, 5, 6, 12], [1, 2, 4, 5, 6, 7, 9, 10, 11]],
+  venus: [[8, 11, 12], [1, 2, 3, 4, 5, 8, 9, 11, 12], [3, 5, 6, 9, 11, 12], [3, 5, 6, 9, 11], [5, 8, 9, 10, 11], [1, 2, 3, 4, 5, 8, 9, 10, 11], [3, 4, 5, 8, 9, 10, 11], [1, 2, 3, 4, 5, 8, 9, 11]],
+  saturn: [[1, 2, 4, 7, 8, 10, 11], [3, 6, 11], [3, 5, 6, 10, 11, 12], [6, 8, 9, 10, 11, 12], [5, 6, 11, 12], [6, 11, 12], [3, 5, 6, 11], [1, 3, 4, 6, 10, 11]],
+};
+// Divisional sign of a longitude (Parashara).
+function vargaSign(lon, n) {
+  const s = Math.floor(lon / 30), d = mod(lon, 30), odd = s % 2 === 0, q = s % 3;   // q: 0 movable, 1 fixed, 2 dual
+  const part = (w) => Math.floor(d / w);
+  switch (n) {
+    case 2: return (d < 15) === odd ? 4 : 3;
+    case 3: return mod(s + 4 * part(10), 12);
+    case 7: return mod(s + (odd ? 0 : 6) + part(30 / 7), 12);
+    case 9: return navamsaSign(lon);
+    case 10: return mod(s + (odd ? 0 : 8) + part(3), 12);
+    case 12: return mod(s + part(2.5), 12);
+    case 16: return mod([0, 4, 8][q] + part(30 / 16), 12);
+    case 20: return mod([0, 8, 4][q] + part(1.5), 12);
+    case 24: return mod((odd ? 4 : 3) + part(1.25), 12);
+    case 30: return odd ? (d < 5 ? 0 : d < 10 ? 10 : d < 18 ? 8 : d < 25 ? 2 : 6) : (d < 5 ? 1 : d < 12 ? 5 : d < 20 ? 11 : d < 25 ? 9 : 7);
+    case 60: return mod(s + Math.floor(d * 2), 12);
+  }
+  return s;
+}
+const VARGAS = [[2, "D2 Hora"], [3, "D3 Drekkana"], [7, "D7 Saptamsa"], [10, "D10 Dasamsa"], [12, "D12 Dwadasamsa"], [16, "D16 Shodasamsa"],
+  [20, "D20 Vimsamsa"], [24, "D24 Chaturvimsamsa"], [30, "D30 Trimsamsa"], [60, "D60 Shashtyamsa"]];
+
+// Saturn's sign segments between two Julian days (boundaries found to about a minute).
+function saturnSegments(jd0, jd1) {
+  const sign = (jd) => Math.floor(sidereal(jd, "saturn")[0] / 30);
+  const segs = [];
+  let cur = sign(jd0), start = jd0;
+  for (let jd = jd0 + 3; jd <= jd1; jd += 3) {
+    const s = sign(jd);
+    if (s === cur) continue;
+    let lo = jd - 3, hi = jd;
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (sign(m) === cur) lo = m; else hi = m; }
+    segs.push([cur, start, hi]); cur = s; start = hi;
+  }
+  segs.push([cur, start, jd1]);
+  return segs;
+}
+function blocks(segs, signs, gap) {
+  const out = [];
+  for (const [s, a, b] of segs) {
+    if (!signs.includes(s)) continue;
+    const last = out[out.length - 1];
+    if (last && a - last.end <= gap) { last.end = b; last.parts.push([s, a]); } else out.push({ start: a, end: b, parts: [[s, a]] });
+  }
+  return out;
+}
+
+function chartExtras(c, lang, nowMs, tz) {
+  const li = Math.max(0, XL.indexOf(lang)), x = (k) => XT[k][li], PL = N("PLANET", lang), RS = N("RASI", lang);
+  const fill2 = (tpl, o) => tpl[li].replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const by = Object.fromEntries(c.bodies.map((b) => [b.key, b]));
+  const R = (k) => by[k].rasi, H = (k, ref) => mod(R(k) - ref, 12) + 1;
+  const L0 = R("lagna"), M0 = R("moon"), d = (jd) => localDate(msFromJd(jd), tz), nowJd = jdFromMs(nowMs);
+
+  // Saturn cycle
+  const segs = saturnSegments(c.jd, c.jd + 365.25 * 90);
+  const ss = blocks(segs, [mod(M0 - 1, 12), M0, mod(M0 + 1, 12)], 400);
+  const a8 = blocks(segs, [mod(M0 + 7, 12)], 400), a4 = blocks(segs, [mod(M0 + 3, 12)], 400);
+  const running = [];
+  const pick = (list, key) => {
+    const b = list.find((q) => q.start <= nowJd && nowJd < q.end);
+    if (b) {
+      let ph = "";
+      if (key === "sade") { const cs = Math.floor(sidereal(nowJd, "saturn")[0] / 30); ph = x("phase")[[mod(M0 - 1, 12), M0, mod(M0 + 1, 12)].indexOf(cs)] || ""; }
+      running.push({ name: x(key), from: d(b.start), to: d(b.end), phase: ph });
+    }
+    const nx = list.find((q) => q.start > nowJd);
+    return nx ? { name: x(key), from: d(nx.start), to: d(nx.end) } : null;
+  };
+  const nextSade = pick(ss, "sade"), next8 = pick(a8, "ashtama"), next4 = pick(a4, "ardha");
+  const saturn = { title: x("head_sat"), running, none_text: x("none_now"), next_label: x("next"), now_label: x("now_in"),
+    next: [nextSade, next8, next4].filter(Boolean), life_label: x("life"), life: ss.map((b) => ({ from: d(b.start), to: d(b.end) })) };
+
+  // Kaal Sarp
+  const seven = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"];
+  const side = seven.map((k) => mod(by[k].longitude - by.rahu.longitude, 360) < 180);
+  const inA = side.filter(Boolean).length, status = inA === 7 || inA === 0 ? "yes" : inA === 6 || inA === 1 ? "part" : "no";
+  const kh = H("rahu", L0);
+  const kaal = { title: x("head_ks"), status, text: x("ks_" + status), note: x("ks_note"),
+    type: status === "no" ? "" : `${x("ks_type")}: ${lang === "ta" ? KS_NAMES[kh - 1][0] : KS_NAMES[kh - 1][1]} (${PL.rahu} ${kh})` };
+
+  // Yogas
+  const found = [], add = (key, reasons, extra = {}) => found.push({ key, kind: YOGA[key][0], name: YOGA[key][1][li], meaning: YOGA[key][2][li], reasons, ...extra });
+  const from = (a, n, bName) => fill2(XR.from, { a: PL[a], n, b: bName });
+  const moonN = PL.moon, sunN = PL.sun, lagN = x("lagna");
+  const hj = H("jupiter", M0); if ([1, 4, 7, 10].includes(hj)) add("gaja_kesari", [from("jupiter", hj, moonN)]);
+  if (R("sun") === R("mercury")) add("budha_aditya", [fill2(XR.together, { a: sunN, b: PL.mercury, s: RS[R("sun")] })]);
+  if (R("moon") === R("mars")) add("chandra_mangala", [fill2(XR.together, { a: moonN, b: PL.mars, s: RS[R("moon")] })]);
+  for (const [k, y] of [["mars", "ruchaka"], ["mercury", "bhadra"], ["jupiter", "hamsa"], ["venus", "malavya"], ["saturn", "sasa"]]) {
+    const h = H(k, L0), dig = OWN[k].includes(R(k)) ? x("own") : EXALT[k] === R(k) ? x("exalt") : null;
+    if (dig && [1, 4, 7, 10].includes(h)) add(y, [`${from(k, h, lagN)} · ${RS[R(k)]} (${dig})`]);
+  }
+  const five = ["mars", "mercury", "jupiter", "venus", "saturn"];
+  const m2 = five.filter((k) => H(k, M0) === 2), m12 = five.filter((k) => H(k, M0) === 12);
+  if (m2.length && m12.length) add("durudhura", [...m2.map((k) => from(k, 2, moonN)), ...m12.map((k) => from(k, 12, moonN))]);
+  else if (m2.length) add("sunapha", m2.map((k) => from(k, 2, moonN)));
+  else if (m12.length) add("anapha", m12.map((k) => from(k, 12, moonN)));
+  else {
+    const kendra = [...five, "sun"].filter((k) => [1, 4, 7, 10].includes(H(k, M0)) && !(k === "sun" && H(k, M0) === 1));
+    add("kemadruma", [XR.empty[li], ...(kendra.length ? [XR.cancel[li] + ": " + kendra.map((k) => PL[k]).join(", ")] : [])], { cancelled: kendra.length > 0 });
+  }
+  const s2 = five.filter((k) => H(k, R("sun")) === 2), s12 = five.filter((k) => H(k, R("sun")) === 12);
+  if (s2.length && s12.length) add("ubhayachari", [...s2.map((k) => from(k, 2, sunN)), ...s12.map((k) => from(k, 12, sunN))]);
+  else if (s2.length) add("vesi", s2.map((k) => from(k, 2, sunN)));
+  else if (s12.length) add("vasi", s12.map((k) => from(k, 12, sunN)));
+  const ben = ["jupiter", "venus", "mercury"];
+  const am = ben.filter((k) => H(k, L0) === 10 || H(k, M0) === 10);
+  if (am.length) add("amala", am.map((k) => (H(k, L0) === 10 ? from(k, 10, lagN) : from(k, 10, moonN))));
+  const ad = ben.filter((k) => [6, 7, 8].includes(H(k, M0)));
+  if (ad.length >= 2) add("adhi", ad.map((k) => from(k, H(k, M0), moonN)));
+  const lordOf = (n) => SIGN_LORD[mod(L0 + n - 1, 12)];
+  const lordTxt = (n) => fill2(XR.lord, { n, a: PL[lordOf(n)] });
+  const pairs = new Set();
+  for (const k of [1, 4, 7, 10]) for (const t of [1, 5, 9]) {
+    const a = lordOf(k), b = lordOf(t);
+    if (a === b || k === t) continue;
+    const id = [a, b].sort().join("-");
+    if (R(a) === R(b) && !pairs.has(id)) { pairs.add(id); add("raja", [`${lordTxt(k)} + ${lordTxt(t)} · ${RS[R(a)]}`]); }
+  }
+  const swap = (a, b) => SIGN_LORD[R(a)] === b && SIGN_LORD[R(b)] === a;
+  { const a = lordOf(9), b = lordOf(10); if (a !== b && (R(a) === R(b) || swap(a, b))) add("dharma_karma", [`${lordTxt(9)} + ${lordTxt(10)}`]); }
+  { const a = lordOf(2), b = lordOf(11); if (a !== b && (R(a) === R(b) || swap(a, b))) add("dhana", [`${lordTxt(2)} + ${lordTxt(11)}`]); }
+  const sev = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn"];
+  for (let i = 0; i < sev.length; i++) for (let j = i + 1; j < sev.length; j++) {
+    const a = sev[i], b = sev[j];
+    if (swap(a, b)) add("parivartana", [fill2(XR.swap, { a: PL[a], b: PL[b], s: RS[R(a)], t: RS[R(b)] })]);
+  }
+  const dus = [6, 8, 12], vr = [];
+  for (const n of dus) { const p = lordOf(n), h = H(p, L0); if (dus.includes(h) && h !== n) vr.push(`${lordTxt(n)} → ${from(p, h, lagN)}`); }
+  if (vr.length) add("viparita", vr);
+  const yogas = { title: x("head_yoga"), none: x("no_yoga"), items: found };
+
+  // Divisional charts
+  const PS = N("PLANET_SHORT", lang);
+  const vargas = VARGAS.map(([n, label]) => {
+    const boxes = {}; for (let i = 0; i < 12; i++) boxes[i] = [];
+    for (const b of c.bodies) boxes[vargaSign(b.longitude, n)].push(PS[b.key]);
+    return { n, label, chart: Object.fromEntries(Object.entries(boxes).map(([k, v]) => [String(k), v])) };
+  });
+
+  // Ashtakavarga
+  const givers = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "lagna"];
+  const bav = {}, sav = Array(12).fill(0);
+  for (const p of Object.keys(BAV)) {
+    const row = Array(12).fill(0);
+    BAV[p].forEach((houses, gi) => { for (const h of houses) row[mod(R(givers[gi]) + h - 1, 12)] += 1; });
+    bav[p] = row; row.forEach((v, i) => { sav[i] += v; });
+  }
+  const ashtakavarga = { title: x("head_av"), note: x("av_note"), total_label: x("total"), sav, bav: Object.entries(bav).map(([k, row]) => ({ name: PL[k], row, total: row.reduce((a, b) => a + b, 0) })) };
+
+  return { saturn, kaal_sarp: kaal, yogas, vargas: { title: x("head_varga"), list: vargas }, ashtakavarga, note: x("note") };
+}
+
 export function buildChart(inp, nowMs = Date.now()) {
   checkBirth(inp);
   const lang = langOrDefault(inp.lang || "ta");
@@ -274,6 +514,7 @@ export function buildChart(inp, nowMs = Date.now()) {
     rasi_chart: str(rasiBoxes), navamsa_chart: str(navBoxes), rasi_names: RS, planets, dasas,
     forecast: { years: FORECAST_YEARS, from: localDate(nowMs, tz), to: localDate(horizon, tz), periods: forecast },
     dosham: doshamCheck(Object.fromEntries(c.bodies.map((b) => [b.key, b.rasi])), lang, PL, RS),
+    extras: chartExtras(c, lang, nowMs, tz),
     disclaimer: T.disclaimer[lang],
   };
 }
