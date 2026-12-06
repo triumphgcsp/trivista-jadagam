@@ -22,6 +22,7 @@
       case "numerology": return E.numerology(q);
       case "panchang": return E.panchangDay(q);
       case "month": return E.panchangMonth(q);
+      case "transits": return E.transits(q);
       case "chart/pdf": {
         const data = E.buildChart(body);
         const blob = await (await pdf()).makePdf(data, E.langOrDefault(body.lang || "ta"), E.tables());

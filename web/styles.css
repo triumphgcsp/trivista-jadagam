@@ -244,3 +244,19 @@ html, body { overflow-x: hidden; max-width: 100%; }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs button { flex: 0 0 auto; padding: 6px 12px; font-size: .9rem; white-space: nowrap; }
 }
+
+/* Today extras */
+.year-name { margin: -4px 0 8px; font-weight: 700; color: var(--turmeric); }
+.month-year { text-align: center; margin: -6px 0 8px; font-weight: 600; }
+.nalla { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.nalla span { background: #d6ecd2; color: #1f5a28; border-radius: 999px; padding: 3px 10px; font-weight: 600; font-size: .9rem; }
+.gowri { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.gowri table, table.transits { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.gowri td, .gowri th, table.transits td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.gowri tr.good td:first-child { color: #1f5a28; font-weight: 700; }
+.gowri tr.bad td { color: #8a1c15; }
+.horai summary { cursor: pointer; font-weight: 700; margin-top: 12px; }
+.horai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+.horai-grid div { border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: .85rem; display: flex; flex-direction: column; }
+.horai-grid div.good { background: #eef7ea; border-color: #9cc59a; }
+table.transits tr.past td { color: var(--ink-soft); }

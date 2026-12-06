@@ -36,3 +36,78 @@ FESTIVAL = {
            "diwali": "दीपावली", "makar_sankranti": "मकर संक्रांति", "maha_shivaratri": "महाशिवरात्रि",
            "holika_dahan": "होलिका दहन", "holi": "होली"},
 }
+
+# ---------- Daily extras: Gowri panchangam, horai, nalla neram, vratham, year names ----------
+# Gowri panchangam order by weekday (Mon=0 .. Sun=6), as published by common Tamil panchangams
+# (checked against drikpanchang.com and prokerala.com, 2026). Astrologer to confirm.
+GOWRI_DAY = [
+    ["amirdha", "visham", "rogam", "laabam", "dhanam", "sugam", "soram", "uthi"],
+    ["rogam", "laabam", "dhanam", "sugam", "soram", "uthi", "visham", "amirdha"],
+    ["laabam", "dhanam", "sugam", "soram", "visham", "uthi", "amirdha", "rogam"],
+    ["dhanam", "sugam", "soram", "uthi", "amirdha", "visham", "rogam", "laabam"],
+    ["sugam", "soram", "uthi", "visham", "amirdha", "rogam", "laabam", "dhanam"],
+    ["soram", "uthi", "visham", "amirdha", "rogam", "laabam", "dhanam", "sugam"],
+    ["uthi", "amirdha", "rogam", "laabam", "dhanam", "sugam", "soram", "visham"],
+]
+GOWRI_NIGHT = [
+    ["sugam", "soram", "uthi", "amirdha", "visham", "rogam", "laabam", "dhanam"],
+    ["soram", "uthi", "visham", "amirdha", "rogam", "laabam", "dhanam", "sugam"],
+    ["uthi", "amirdha", "rogam", "laabam", "dhanam", "sugam", "soram", "visham"],
+    ["amirdha", "visham", "rogam", "laabam", "dhanam", "sugam", "soram", "uthi"],
+    ["rogam", "laabam", "dhanam", "sugam", "soram", "uthi", "visham", "amirdha"],
+    ["laabam", "dhanam", "sugam", "soram", "uthi", "visham", "amirdha", "soram"],
+    ["dhanam", "sugam", "soram", "visham", "uthi", "amirdha", "rogam", "laabam"],
+]
+GOWRI_GOOD = ["amirdha", "uthi", "laabam", "dhanam", "sugam"]
+GOWRI_NAME = {
+    "ta": {"amirdha": "அமிர்தம்", "uthi": "உத்தி", "rogam": "ரோகம்", "laabam": "லாபம்", "dhanam": "தனம்", "sugam": "சுகம்", "soram": "சோரம்", "visham": "விஷம்"},
+    "en": {"amirdha": "Amirdha", "uthi": "Uthi", "rogam": "Rogam", "laabam": "Laabam", "dhanam": "Dhanam", "sugam": "Sugam", "soram": "Soram", "visham": "Visham"},
+    "te": {"amirdha": "అమృత", "uthi": "ఉద్యోగ", "rogam": "రోగ", "laabam": "లాభ", "dhanam": "ధన", "sugam": "సుఖ", "soram": "చోర", "visham": "విష"},
+    "kn": {"amirdha": "ಅಮೃತ", "uthi": "ಉದ್ಯೋಗ", "rogam": "ರೋಗ", "laabam": "ಲಾಭ", "dhanam": "ಧನ", "sugam": "ಸುಖ", "soram": "ಚೋರ", "visham": "ವಿಷ"},
+    "ml": {"amirdha": "അമൃതം", "uthi": "ഉദ്യോഗം", "rogam": "രോഗം", "laabam": "ലാഭം", "dhanam": "ധനം", "sugam": "സുഖം", "soram": "ചോരം", "visham": "വിഷം"},
+    "hi": {"amirdha": "अमृत", "uthi": "उद्योग", "rogam": "रोग", "laabam": "लाभ", "dhanam": "धन", "sugam": "सुख", "soram": "चोर", "visham": "विष"},
+}
+# Horai (planetary hours): first hour of the day belongs to the weekday lord, then this order.
+HORAI_ORDER = ["sun", "venus", "mercury", "moon", "saturn", "jupiter", "mars"]
+WEEKDAY_LORD = ["moon", "mars", "mercury", "jupiter", "venus", "saturn", "sun"]  # Mon..Sun
+HORAI_GOOD = ["jupiter", "venus", "mercury", "moon"]
+
+LABEL = {
+    "ta": {"gowri": "கௌரி பஞ்சாங்கம்", "day": "பகல்", "night": "இரவு", "nalla": "நல்ல நேரம் (கௌரி, ராகு/எமகண்டம் நீக்கி)",
+           "horai": "சுப ஹோரை", "good": "நல்லது", "transit": "கிரகப் பெயர்ச்சி (திருக்கணிதம்)", "year": "{name} ஆண்டு"},
+    "en": {"gowri": "Gowri panchangam", "day": "Day", "night": "Night", "nalla": "Nalla neram (Gowri, without Rahu/Yama)",
+           "horai": "Horai (planetary hours)", "good": "good", "transit": "Planet transits (Thirukanitham)", "year": "{name} year"},
+    "te": {"gowri": "గౌరీ పంచాంగం", "day": "పగలు", "night": "రాత్రి", "nalla": "మంచి సమయం (గౌరీ, రాహు/యమ మినహా)",
+           "horai": "హోర", "good": "శుభం", "transit": "గ్రహ గోచారం", "year": "శ్రీ {name} నామ సంవత్సరం"},
+    "kn": {"gowri": "ಗೌರಿ ಪಂಚಾಂಗ", "day": "ಹಗಲು", "night": "ರಾತ್ರಿ", "nalla": "ಶುಭ ಸಮಯ (ಗೌರಿ, ರಾಹು/ಯಮ ಹೊರತು)",
+           "horai": "ಹೋರಾ", "good": "ಶುಭ", "transit": "ಗ್ರಹ ಗೋಚಾರ", "year": "ಶ್ರೀ {name} ನಾಮ ಸಂವತ್ಸರ"},
+    "ml": {"gowri": "ഗൗരി പഞ്ചാംഗം", "day": "പകൽ", "night": "രാത്രി", "nalla": "നല്ല സമയം (ഗൗരി, രാഹു/യമ ഒഴികെ)",
+           "horai": "ഹോര", "good": "ശുഭം", "transit": "ഗ്രഹമാറ്റം", "year": "കൊല്ലവർഷം {name}"},
+    "hi": {"gowri": "गौरी पंचांग", "day": "दिन", "night": "रात", "nalla": "शुभ समय (गौरी, राहु/यम छोड़कर)",
+           "horai": "होरा", "good": "शुभ", "transit": "ग्रह गोचर (राशि परिवर्तन)", "year": "विक्रम संवत् {name}"},
+}
+
+# 60-year cycle starting with Prabhava (Tamil year from Chithirai 1, Telugu/Kannada from Ugadi).
+YEAR_NAME = {
+    "ta": "பிரபவ விபவ சுக்ல பிரமோதூத பிரசோற்பத்தி ஆங்கீரச ஸ்ரீமுக பவ யுவ தாது ஈஸ்வர வெகுதானிய பிரமாதி விக்கிரம விஷு சித்திரபானு சுபானு தாரண பார்த்திப விய சர்வசித்து சர்வதாரி விரோதி விக்ருதி கர நந்தன விஜய ஜய மன்மத துன்முகி ஹேவிளம்பி விளம்பி விகாரி சார்வரி பிலவ சுபகிருது சோபகிருது குரோதி விசுவாவசு பராபவ பிலவங்க கீலக சௌமிய சாதாரண விரோதகிருது பரிதாபி பிரமாதீச ஆனந்த ராட்சச நள பிங்கள காளயுக்தி சித்தார்த்தி ரௌத்திரி துன்மதி துந்துபி ருத்ரோத்காரி ரக்தாட்சி குரோதன அட்சய".split(),
+    "en": "Prabhava Vibhava Sukla Pramodhootha Prajorpathi Aangirasa Srimukha Bhava Yuva Dhaathu Eswara Vehudhanya Pramathi Vikrama Vishu Chitrabhanu Subhanu Dharana Parthiba Viya Sarvajith Sarvadhari Virodhi Vikruthi Kara Nandhana Vijaya Jaya Manmatha Dhunmuki Hevilambi Vilambi Vikari Sarvari Plava Subakrith Sobakrith Krodhi Visuvaavasu Parabhava Plavanga Keelaka Saumya Sadharana Virodhakrith Paridhabi Pramadheesa Aanandha Rakshasa Nala Pingala Kalayukthi Siddharthi Raudhri Dhunmathi Dhundubhi Rudhrodhgari Raktakshi Krodhana Akshaya".split(),
+    "te": "ప్రభవ విభవ శుక్ల ప్రమోదూత ప్రజోత్పత్తి ఆంగీరస శ్రీముఖ భావ యువ ధాత ఈశ్వర బహుధాన్య ప్రమాది విక్రమ వృష చిత్రభాను స్వభాను తారణ పార్థివ వ్యయ సర్వజిత్ సర్వధారి విరోధి వికృతి ఖర నందన విజయ జయ మన్మథ దుర్ముఖి హేవిళంబి విళంబి వికారి శార్వరి ప్లవ శుభకృత్ శోభకృత్ క్రోధి విశ్వావసు పరాభవ ప్లవంగ కీలక సౌమ్య సాధారణ విరోధికృత్ పరీధావి ప్రమాదీచ ఆనంద రాక్షస నల పింగళ కాళయుక్తి సిద్ధార్థి రౌద్రి దుర్మతి దుందుభి రుధిరోద్గారి రక్తాక్షి క్రోధన అక్షయ".split(),
+    "kn": "ಪ್ರಭವ ವಿಭವ ಶುಕ್ಲ ಪ್ರಮೋದೂತ ಪ್ರಜೋತ್ಪತ್ತಿ ಆಂಗೀರಸ ಶ್ರೀಮುಖ ಭಾವ ಯುವ ಧಾತು ಈಶ್ವರ ಬಹುಧಾನ್ಯ ಪ್ರಮಾಥಿ ವಿಕ್ರಮ ವೃಷ ಚಿತ್ರಭಾನು ಸ್ವಭಾನು ತಾರಣ ಪಾರ್ಥಿವ ವ್ಯಯ ಸರ್ವಜಿತ್ ಸರ್ವಧಾರಿ ವಿರೋಧಿ ವಿಕೃತಿ ಖರ ನಂದನ ವಿಜಯ ಜಯ ಮನ್ಮಥ ದುರ್ಮುಖಿ ಹೇವಿಳಂಬಿ ವಿಳಂಬಿ ವಿಕಾರಿ ಶಾರ್ವರಿ ಪ್ಲವ ಶುಭಕೃತ್ ಶೋಭಕೃತ್ ಕ್ರೋಧಿ ವಿಶ್ವಾವಸು ಪರಾಭವ ಪ್ಲವಂಗ ಕೀಲಕ ಸೌಮ್ಯ ಸಾಧಾರಣ ವಿರೋಧಿಕೃತ್ ಪರಿಧಾವಿ ಪ್ರಮಾದೀಚ ಆನಂದ ರಾಕ್ಷಸ ನಳ ಪಿಂಗಳ ಕಾಳಯುಕ್ತಿ ಸಿದ್ಧಾರ್ಥಿ ರೌದ್ರಿ ದುರ್ಮತಿ ದುಂದುಭಿ ರುಧಿರೋದ್ಗಾರಿ ರಕ್ತಾಕ್ಷಿ ಕ್ರೋಧನ ಅಕ್ಷಯ".split(),
+}
+assert all(len(v) == 60 for v in YEAR_NAME.values())
+
+# Fixed days in Tamil solar months (index 0 = Chithirai). Astrologer to confirm.
+KARI_NAAL = {0: [6, 15], 1: [7, 16, 17], 2: [1, 6], 3: [2, 10, 20], 4: [2, 9, 28], 5: [16, 29], 6: [6, 20],
+             7: [1, 6, 10, 17], 8: [6, 9, 11], 9: [1, 2, 3, 11, 17], 10: [15, 16, 17], 11: [6, 15, 19]}
+VASTHU_NAAL = {0: 10, 1: 21, 3: 11, 4: 6, 6: 11, 7: 8, 9: 12, 10: 22}
+
+FESTIVAL_EXTRA = {
+    "ta": {"pradosham": "பிரதோஷம்", "sankatahara": "சங்கடஹர சதுர்த்தி", "masa_sivaratri": "மாத சிவராத்திரி",
+           "karthigai": "கார்த்திகை விரதம்", "kari_naal": "கரி நாள்", "vasthu_naal": "வாஸ்து நாள்"},
+    "en": {"pradosham": "Pradosham", "sankatahara": "Sankatahara Chaturthi", "masa_sivaratri": "Masa Sivaratri",
+           "karthigai": "Karthigai fast", "kari_naal": "Kari naal", "vasthu_naal": "Vasthu naal"},
+    "te": {"pradosham": "ప్రదోషం", "sankatahara": "సంకష్టహర చతుర్థి", "masa_sivaratri": "మాస శివరాత్రి"},
+    "kn": {"pradosham": "ಪ್ರದೋಷ", "sankatahara": "ಸಂಕಷ್ಟಹರ ಚತುರ್ಥಿ", "masa_sivaratri": "ಮಾಸ ಶಿವರಾತ್ರಿ"},
+    "ml": {"pradosham": "പ്രദോഷം", "sankatahara": "സങ്കഷ്ടി ചതുർത്ഥി", "masa_sivaratri": "മാസ ശിവരാത്രി"},
+    "hi": {"pradosham": "प्रदोष व्रत", "sankatahara": "संकष्टी चतुर्थी", "masa_sivaratri": "मासिक शिवरात्रि"},
+}

@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TRIVISTA ஜாதகம்</title>
 <link rel="icon" href="brand/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7a1c14">
+<link rel="apple-touch-icon" href="brand/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261206c">
+<link rel="stylesheet" href="styles.css?v=20261206d">
 </head>
 <body>
 <header class="top">
@@ -341,6 +344,8 @@
       <input type="date" id="today-date">
     </div>
     <div class="leaf-card" id="today-card"></div>
+    <div class="leaf-card" id="today-extra" hidden></div>
+    <div class="leaf-card" id="transit-card" hidden></div>
   </section>
 
   <!-- Calendar -->
@@ -350,6 +355,7 @@
       <strong id="month-title"></strong>
       <button class="ghost" id="next-month">›</button>
     </div>
+    <p class="muted month-year" id="month-year"></p>
     <div class="leaf-card"><div id="month-grid" class="month"></div>
       <div class="day-detail" id="day-detail" hidden></div></div>
   </section>
@@ -361,9 +367,10 @@
   <span id="source-link" hidden>· <a target="_blank" rel="noopener" data-t="source"></a></span>
   · Swiss Ephemeris
 </footer>
-<script src="local-api.js?v=20261206c"></script>
-<script src="lang-extra.js?v=20261206c"></script>
-<script src="app.js?v=20261206c"></script>
-<script src="keyboard.js?v=20261206c"></script>
+<script src="local-api.js?v=20261206d"></script>
+<script src="lang-extra.js?v=20261206d"></script>
+<script src="app.js?v=20261206d"></script>
+<script src="keyboard.js?v=20261206d"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
