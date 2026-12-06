@@ -176,12 +176,18 @@ function chartGrid(el, boxes, names, title, sub) {
   el.innerHTML = html;
 }
 
+// "23:00" -> "11:00 PM"
+function ampm(hhmm) {
+  const [h, m] = String(hhmm).split(":").map(Number);
+  if (Number.isNaN(h)) return hhmm;
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
 function renderChart(d) {
   $("#result").hidden = false;
   const s = d.summary;
   $("#summary").innerHTML = `
     <div class="title">${esc(d.name)}</div>
-    <div><div class="k">${t("birth")}</div><div class="v">${esc(d.birth.date)} · ${esc(d.birth.time)} · ${esc(d.birth.weekday)}</div></div>
+    <div><div class="k">${t("birth")}</div><div class="v">${esc(d.birth.date)} · ${esc(ampm(d.birth.time))} · ${esc(d.birth.weekday)}</div></div>
     <div><div class="k">${t("f_place")}</div><div class="v">${esc(d.birth.place)} (UTC+${d.birth.utc_offset})</div></div>
     <div><div class="k">${t("lagnam")}</div><div class="v">${esc(s.lagnam)}</div></div>
     <div><div class="k">${t("moon_rasi")}</div><div class="v">${esc(s.rasi)}</div></div>
@@ -394,8 +400,12 @@ function renderExtras(p) {
     <h3>${esc(L.gowri)}</h3>
     <div class="gowri"><table><tr><th colspan="2">${esc(L.day)}</th></tr>${rows(p.gowri.day)}</table>
       <table><tr><th colspan="2">${esc(L.night)}</th></tr>${rows(p.gowri.night)}</table></div>
-    <details class="horai"><summary>${esc(L.horai)}</summary>
-      <div class="horai-grid">${p.horai.map((h) => `<div class="${h.good ? "good" : ""}"><b>${esc(h.name)}</b><span>${esc(h.start)} – ${esc(h.end)}</span></div>`).join("")}</div></details>`;
+    <details class="horai" open><summary>${esc(L.horai)}</summary>
+      ${[false, true].map((night) => `<h4>${esc(night ? L.night : L.day)}</h4><div class="horai-grid">${p.horai.filter((h) => h.night === night).map((h) => {
+        const now = Date.now() >= h.from_ms && Date.now() < h.to_ms;
+        return `<div class="${h.good ? "good" : ""} ${now ? "now" : ""}"><b>${esc(h.name)}${now ? ` <span class="badge">${t("now")}</span>` : ""}</b>
+          <span>${esc(h.start)} – ${esc(h.end)}</span><small>${esc(h.use)}</small></div>`; }).join("")}</div>`).join("")}
+    </details>`;
   box.hidden = false;
 }
 let transitKey = null;
@@ -460,3 +470,12 @@ fetch("/api/config").then((r) => r.json()).then((c) => {
 // Keep the chosen section button in view on phones.
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () =>
   b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })));
+
+// Under every time box, spell the chosen time out with AM/PM, whatever clock the phone uses.
+document.querySelectorAll('input[type="time"]').forEach((inp) => {
+  const hint = document.createElement("small");
+  hint.className = "ampm-hint";
+  inp.insertAdjacentElement("afterend", hint);
+  const upd = () => { hint.textContent = inp.value ? `= ${ampm(inp.value)}` : ""; };
+  inp.addEventListener("input", upd); inp.addEventListener("change", upd); upd();
+});

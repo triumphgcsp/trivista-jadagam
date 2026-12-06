@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#7a1c14">
 <link rel="apple-touch-icon" href="brand/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261206d">
+<link rel="stylesheet" href="styles.css?v=20261206e">
 </head>
 <body>
 <header class="top">
@@ -225,6 +225,7 @@
 <nav class="tabs">
   <button data-tab="jadagam" class="on" data-t="tab_jadagam"></button>
   <button data-tab="today" data-t="tab_today"></button>
+  <button data-tab="palan" data-t="tab_palan"></button>
   <button data-tab="calendar" data-t="tab_calendar"></button>
   <button data-tab="porutham" data-t="tab_porutham"></button>
   <button data-tab="numerology" data-t="tab_numerology"></button>
@@ -322,6 +323,23 @@
     <div class="leaf-card" id="match-result" hidden></div>
   </section>
 
+  <!-- Rasi palan, muhurtham, baby names -->
+  <section id="palan" class="panel">
+    <div class="leaf-card">
+      <label class="rasi-pick"><span id="pl-choose"></span><select id="pl-rasi"></select></label>
+      <div id="pl-result"></div>
+    </div>
+    <div class="leaf-card">
+      <div class="month-nav"><button class="ghost" id="mu-prev">‹</button><h3 id="mu-title"></h3><button class="ghost" id="mu-next">›</button></div>
+      <div id="mu-list"></div>
+    </div>
+    <div class="leaf-card">
+      <h3 id="bn-title"></h3>
+      <label class="rasi-pick"><span id="bn-choose"></span><select id="bn-star"></select></label>
+      <div id="bn-result"></div>
+    </div>
+  </section>
+
   <!-- Numerology -->
   <section id="numerology" class="panel">
     <form id="numero" class="leaf-card">
@@ -367,10 +385,11 @@
   <span id="source-link" hidden>· <a target="_blank" rel="noopener" data-t="source"></a></span>
   · Swiss Ephemeris
 </footer>
-<script src="local-api.js?v=20261206d"></script>
-<script src="lang-extra.js?v=20261206d"></script>
-<script src="app.js?v=20261206d"></script>
-<script src="keyboard.js?v=20261206d"></script>
+<script src="local-api.js?v=20261206e"></script>
+<script src="lang-extra.js?v=20261206e"></script>
+<script src="app.js?v=20261206e"></script>
+<script src="keyboard.js?v=20261206e"></script>
+<script src="palan-ui.js?v=20261206e"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
