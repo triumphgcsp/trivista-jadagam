@@ -500,6 +500,34 @@ function festivalsFor(p, region = "tamil", lunar = null) {
   }
   return k;
 }
+// ---------- national days, Christian and Muslim festivals ----------
+function easter(y) { // anonymous Gregorian algorithm
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return { y, m: month, d: day };
+}
+function hijri(day) { // tabular Islamic calendar from a civil date
+  const jd = Math.floor(jdFromMs(Date.UTC(day.y, day.m - 1, day.d, 12))) + 0.5;
+  const toJd = (y, m, d) => d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + 1948439.5 - 1;
+  const y = Math.floor((30 * (jd - 1948439.5) + 10646) / 10631);
+  const m = Math.min(12, Math.ceil((jd - (29 + toJd(y, 1, 1))) / 29.5) + 1);
+  return { y, m, d: jd - toJd(y, m, 1) + 1 };
+}
+function holidays(day, lang) {
+  const H = T.regional.holiday[lang] || T.regional.holiday.en, k = [], md = `${day.m}-${day.d}`;
+  const fixed = { "1-1": "new_year", "1-26": "republic", "4-14": "ambedkar", "5-1": "may_day", "8-15": "independence", "10-2": "gandhi", "12-25": "christmas" };
+  if (fixed[md]) k.push(H[fixed[md]]);
+  const e = easter(day.y), es = Date.UTC(e.y, e.m - 1, e.d), cur = Date.UTC(day.y, day.m - 1, day.d);
+  if (cur === es - 2 * DAY_MS) k.push(H.good_friday);
+  if (cur === es) k.push(H.easter);
+  // In India the new crescent is usually seen a day after the tabular date, so shift by one day.
+  const h = hijri(addDays(day.y, day.m, day.d, -1)), hk = { "10-1": "ramzan", "12-10": "bakrid", "1-10": "muharram", "3-12": "milad" }[`${h.m}-${h.d}`];
+  if (hk) k.push(H[hk] + H.approx);
+  return k;
+}
+
 function yearLabel(p, lang, region, lunar) {
   const R = T.regional, y = p.date.y, gm = p.date.m, sm = p.tamil_month;
   if (sm === undefined) return "";
@@ -583,6 +611,7 @@ function panchangJson(p, lang, tz) {
   const lunar = region === "amanta" || region === "purnimanta" || region === "kerala" ? lunarMonth(p.sunrise_jd) : null;
   out.festivals = festivalsFor(p, region, lunar).map((k) => (T.regional.festival[lang] || {})[k] ?? (T.regional.festival_extra[lang] || {})[k] ?? T.festival[lang][k]);
   out.year = yearLabel(p, lang, region, lunar);
+  out.festivals.push(...holidays(p.date, lang));
   if (p.tamil_month !== undefined) {
     if (region === "tamil") {
       out.tamil_month = N("TAMIL_MONTH", lang)[p.tamil_month];

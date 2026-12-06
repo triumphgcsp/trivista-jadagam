@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#7a1c14">
 <link rel="apple-touch-icon" href="brand/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261206e">
+<link rel="stylesheet" href="styles.css?v=20261206f">
 </head>
 <body>
 <header class="top">
@@ -229,6 +229,7 @@
   <button data-tab="calendar" data-t="tab_calendar"></button>
   <button data-tab="porutham" data-t="tab_porutham"></button>
   <button data-tab="numerology" data-t="tab_numerology"></button>
+  <button data-tab="tools" data-t="tab_tools"></button>
 </nav>
 
 <main>
@@ -340,6 +341,9 @@
     </div>
   </section>
 
+  <!-- Tools -->
+  <section id="tools" class="panel"></section>
+
   <!-- Numerology -->
   <section id="numerology" class="panel">
     <form id="numero" class="leaf-card">
@@ -385,11 +389,12 @@
   <span id="source-link" hidden>· <a target="_blank" rel="noopener" data-t="source"></a></span>
   · Swiss Ephemeris
 </footer>
-<script src="local-api.js?v=20261206e"></script>
-<script src="lang-extra.js?v=20261206e"></script>
-<script src="app.js?v=20261206e"></script>
-<script src="keyboard.js?v=20261206e"></script>
-<script src="palan-ui.js?v=20261206e"></script>
+<script src="local-api.js?v=20261206f"></script>
+<script src="lang-extra.js?v=20261206f"></script>
+<script src="app.js?v=20261206f"></script>
+<script src="keyboard.js?v=20261206f"></script>
+<script src="palan-ui.js?v=20261206f"></script>
+<script src="tools-ui.js?v=20261206f"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

@@ -53,25 +53,3 @@ The "Source code" link then appears in the site footer.
 
 Upload the changed files again in the browser (GitHub replaces files with the same name),
 or with git: `git add . && git commit -m "Update" && git push`.
-
-## Free hosting on GitHub Pages (no server)
-
-The whole site also runs inside the visitor's browser: `web/engine.js` does every calculation with
-Swiss Ephemeris compiled to WebAssembly, and `web/pdf.js` makes the jadagam PDF on the visitor's
-device. `web/local-api.js` answers the site's `/api/...` calls, so no server is needed.
-
-The `gh-pages` branch holds a copy of the `web` folder. To turn the site on:
-
-1. The repository must be **Public** (Settings → General → Danger Zone → Change visibility).
-2. Settings → **Pages** → Build and deployment → Source: **Deploy from a branch**;
-   Branch: **gh-pages**, folder **/ (root)** → **Save**.
-3. After a minute or two the site is live at https://triumphgcsp.github.io/trivista-jadagam/
-
-After changing any prediction text in `engine/*.py`, run `python tools/export_tables.py` so the
-browser copy (`web/data/tables.json`) is updated, then copy `web/` to the `gh-pages` branch again.
-To check the browser engine against the Python one, start the API on port 8000 and run
-`node --experimental-default-type=module tests/parity.mjs`.
-
-Regional calendars (Telugu and Kannada amanta lunar, Hindi purnimanta lunar, Malayalam Kollam solar) are
-calculated only in `web/engine.js`; their names and festivals are in `engine/regional.py`. The Python API
-keeps the Tamil calendar for every language.

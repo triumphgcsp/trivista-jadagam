@@ -139,3 +139,27 @@ HORAI_USE = {
            "jupiter": "शुभ कार्य, सोना खरीदना, पूजा, नई शुरुआत", "venus": "विवाह की बात, वस्त्र, आभूषण, वाहन, कला",
            "saturn": "परिश्रम, मरम्मत; शुभ कार्य की शुरुआत न करें"},
 }
+
+# National days, Christian and Muslim festivals (all languages). Muslim dates use the tabular
+# Hijri calendar and are marked approximate: the real day depends on moon sighting.
+HOLIDAY = {
+    "ta": {"new_year": "ஆங்கிலப் புத்தாண்டு", "republic": "குடியரசு தினம்", "may_day": "மே தினம்", "ambedkar": "அம்பேத்கர் ஜெயந்தி",
+           "independence": "சுதந்திர தினம்", "gandhi": "காந்தி ஜெயந்தி", "christmas": "கிறிஸ்துமஸ்", "good_friday": "புனித வெள்ளி",
+           "easter": "ஈஸ்டர்", "ramzan": "ரம்ஜான்", "bakrid": "பக்ரீத்", "muharram": "மொஹரம்", "milad": "மிலாது நபி", "approx": " (தோராயம்)"},
+    "en": {"new_year": "New Year's Day", "republic": "Republic Day", "may_day": "May Day", "ambedkar": "Ambedkar Jayanti",
+           "independence": "Independence Day", "gandhi": "Gandhi Jayanti", "christmas": "Christmas", "good_friday": "Good Friday",
+           "easter": "Easter", "ramzan": "Ramzan (Eid ul-Fitr)", "bakrid": "Bakrid (Eid ul-Adha)", "muharram": "Muharram",
+           "milad": "Milad-un-Nabi", "approx": " (approx.)"},
+    "te": {"new_year": "ఆంగ్ల నూతన సంవత్సరం", "republic": "గణతంత్ర దినోత్సవం", "may_day": "మే డే", "ambedkar": "అంబేద్కర్ జయంతి",
+           "independence": "స్వాతంత్ర్య దినోత్సవం", "gandhi": "గాంధీ జయంతి", "christmas": "క్రిస్మస్", "good_friday": "గుడ్ ఫ్రైడే",
+           "easter": "ఈస్టర్", "ramzan": "రంజాన్", "bakrid": "బక్రీద్", "muharram": "మొహర్రం", "milad": "మిలాద్ ఉన్ నబీ", "approx": " (సుమారు)"},
+    "kn": {"new_year": "ಇಂಗ್ಲಿಷ್ ಹೊಸ ವರ್ಷ", "republic": "ಗಣರಾಜ್ಯೋತ್ಸವ", "may_day": "ಕಾರ್ಮಿಕರ ದಿನ", "ambedkar": "ಅಂಬೇಡ್ಕರ್ ಜಯಂತಿ",
+           "independence": "ಸ್ವಾತಂತ್ರ್ಯ ದಿನಾಚರಣೆ", "gandhi": "ಗಾಂಧಿ ಜಯಂತಿ", "christmas": "ಕ್ರಿಸ್‌ಮಸ್", "good_friday": "ಗುಡ್ ಫ್ರೈಡೇ",
+           "easter": "ಈಸ್ಟರ್", "ramzan": "ರಂಜಾನ್", "bakrid": "ಬಕ್ರೀದ್", "muharram": "ಮೊಹರಂ", "milad": "ಮಿಲಾದ್ ಉನ್ ನಬಿ", "approx": " (ಅಂದಾಜು)"},
+    "ml": {"new_year": "പുതുവത്സരം", "republic": "റിപ്പബ്ലിക് ദിനം", "may_day": "മേയ് ദിനം", "ambedkar": "അംബേദ്കർ ജയന്തി",
+           "independence": "സ്വാതന്ത്ര്യ ദിനം", "gandhi": "ഗാന്ധി ജയന്തി", "christmas": "ക്രിസ്മസ്", "good_friday": "ദുഃഖവെള്ളി",
+           "easter": "ഈസ്റ്റർ", "ramzan": "ചെറിയ പെരുന്നാൾ", "bakrid": "ബലി പെരുന്നാൾ", "muharram": "മുഹറം", "milad": "നബിദിനം", "approx": " (ഏകദേശം)"},
+    "hi": {"new_year": "अंग्रेज़ी नववर्ष", "republic": "गणतंत्र दिवस", "may_day": "मज़दूर दिवस", "ambedkar": "आंबेडकर जयंती",
+           "independence": "स्वतंत्रता दिवस", "gandhi": "गांधी जयंती", "christmas": "क्रिसमस", "good_friday": "गुड फ्राइडे",
+           "easter": "ईस्टर", "ramzan": "ईद-उल-फ़ित्र", "bakrid": "ईद-उल-अज़हा", "muharram": "मुहर्रम", "milad": "मिलाद-उन-नबी", "approx": " (अनुमानित)"},
+}

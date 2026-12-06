@@ -284,3 +284,24 @@ table.mu { width: 100%; border-collapse: collapse; } table.mu td { padding: 6px 
 .horai-grid div.now { outline: 2px solid var(--kumkum); background: #fff3dc; }
 .horai h4 { margin: 10px 0 4px; }
 @media (max-width: 600px) { table.mu td:nth-child(3) { display: none; } }
+
+/* Tools tab */
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.tool h3 { margin-top: 0; }
+.tool textarea { width: 100%; box-sizing: border-box; margin: 6px 0; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+.japa { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 160px; height: 160px; margin: 6px auto;
+        border-radius: 50%; border: 4px solid var(--turmeric); background: radial-gradient(#fff8e6, #f1d89c); font-size: 2.6rem; font-weight: 800;
+        color: var(--kumkum); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.japa:active { transform: scale(.96); }
+.japa small { font-size: .9rem; color: var(--ink-soft); }
+.rm-list { padding-left: 1rem; } .rm-list li { margin: 6px 0; }
+.ghost.sm { padding: 2px 8px; font-size: .8rem; }
+.result { font-size: 1.05rem; } .result b { color: var(--kumkum); }
+.compass { position: relative; width: 170px; height: 170px; margin: 6px auto; }
+.compass .dial { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--turmeric); background: #fffaf0; transition: transform .2s linear; }
+.compass .dial span { position: absolute; font-weight: 800; }
+.compass .dial span:nth-child(1) { top: 6px; left: 50%; transform: translateX(-50%); color: var(--kumkum); }
+.compass .dial span:nth-child(2) { right: 8px; top: 50%; transform: translateY(-50%); }
+.compass .dial span:nth-child(3) { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.compass .dial span:nth-child(4) { left: 8px; top: 50%; transform: translateY(-50%); }
+.compass .needle { position: absolute; left: 50%; top: 18px; bottom: 50%; width: 4px; margin-left: -2px; background: var(--kumkum); border-radius: 2px; }

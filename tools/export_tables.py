@@ -45,7 +45,7 @@ T = {
                  "paksha_short": regional.PAKSHA_SHORT, "festival": regional.FESTIVAL,
                  **{k.lower(): getattr(regional, k) for k in ["GOWRI_DAY", "GOWRI_NIGHT", "GOWRI_GOOD", "GOWRI_NAME",
                     "HORAI_ORDER", "WEEKDAY_LORD", "HORAI_GOOD", "LABEL", "YEAR_NAME", "KARI_NAAL", "VASTHU_NAAL",
-                    "FESTIVAL_EXTRA", "HORAI_USE"]}},
+                    "FESTIVAL_EXTRA", "HORAI_USE", "HOLIDAY"]}},
     "report": {"labels": report.LABELS, "retro": report.RETRO, "layout": report.LAYOUT,
                "css": report.CSS.split("@page")[1].join("@page") if False else "@page" + report.CSS.split("@page", 1)[1]},
 }
