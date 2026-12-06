@@ -311,3 +311,8 @@ table.mu { width: 100%; border-collapse: collapse; } table.mu td { padding: 6px 
 .bh-text { font-size: 1.2rem; line-height: 1.8; font-weight: 600; color: var(--kumkum); margin: 4px 0; }
 .bh-en { font-style: italic; }
 .pill.on { background: var(--turmeric); }
+details.stotra { border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; padding: 6px 10px; background: #fffaf0; }
+details.stotra summary { cursor: pointer; font-weight: 700; color: var(--kumkum); }
+.st-body .verse { line-height: 1.9; margin: 8px 0; font-size: 1.05rem; }
+.st-body .vn { color: var(--ink-soft); font-size: .8rem; }
+.st-body h4 { margin: 12px 0 4px; color: var(--ink-soft); }

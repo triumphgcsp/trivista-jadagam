@@ -1,6 +1,6 @@
 // Offline support: the page itself is fetched fresh when online (falls back to the cached copy
 // offline); every other file is served from the cache and refreshed in the background.
-const CACHE = "trivista-v20261206g";
+const CACHE = "trivista-v20261206h";
 const CORE = ["./", "index.html", "styles.css", "app.js", "lang-extra.js", "keyboard.js", "local-api.js", "engine.js",
   "pdf.js", "palan-ui.js", "tools-ui.js", "bhakti-ui.js", "data/tables.json", "fonts/fonts.css", "vendor/swisseph/src/swisseph.js", "vendor/swisseph/wasm/swisseph.js",
   "vendor/swisseph/wasm/swisseph.wasm", "vendor/swisseph/wasm/swisseph.data", "brand/favicon.png"];
