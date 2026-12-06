@@ -183,7 +183,7 @@ function ampm(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 function renderChart(d) {
-  lastChart = d; $("#ai-btn").textContent = AI_TX()[0]; $("#ai-box").hidden = true; aiChatReset();
+  lastChart = d; $("#ai-btn").textContent = $("#ai-btn-top").textContent = AI_TX()[0]; $("#ai-box").hidden = true; aiChatReset();
   $("#result").hidden = false;
   const s = d.summary;
   $("#summary").innerHTML = `
@@ -319,6 +319,10 @@ function aiPrompt(d) {
   ];
   return lines.join("\n");
 }
+$("#ai-btn-top").addEventListener("click", () => {
+  if (TRIVISTA_AI_URL && !$("#ai-chat").hidden) { $("#ai-chat").scrollIntoView({ behavior: "smooth" }); return; }
+  $("#ai-btn").click(); setTimeout(() => $("#ai-box").scrollIntoView({ behavior: "smooth" }), 150);
+});
 $("#ai-btn").addEventListener("click", async () => {
   if (!lastChart) return;
   const x = AI_TX(), text = aiPrompt(lastChart), box = $("#ai-box");

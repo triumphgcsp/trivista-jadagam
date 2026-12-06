@@ -386,3 +386,4 @@ table.av th, table.av td { border: 1px solid var(--line); padding: 2px 4px; text
 .chat-log .msg.user { align-self: flex-end; background: #f7e6bf; }
 .chat-log .msg.assistant { align-self: flex-start; background: #fffaf0; border: 1px solid var(--line); }
 .chat-form { display: flex; gap: 6px; } .chat-form input { flex: 1; min-width: 0; }
+.ai-top { display: block; width: 100%; margin: 10px 0; font-size: 1.05rem; padding: 12px; }
