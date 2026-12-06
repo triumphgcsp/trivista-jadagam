@@ -22,6 +22,7 @@
       case "numerology": return E.numerology(q);
       case "panchang": return E.panchangDay(q);
       case "month": return E.panchangMonth(q);
+      case "tithi_year": return E.tithiYear(q);
       case "transits": return E.transits(q);
       case "palan": return E.rasiPalan(q);
       case "muhurtham": return E.muhurtham(q);
