@@ -359,3 +359,10 @@ a.primary.sm, a.ghost.sm { display: inline-block; text-decoration: none; padding
   .month .day .ficons { position: static; transform: none; justify-content: center; margin-top: 2px; }
   .month .day { min-height: 64px; }
 }
+
+/* Sivan tab: purpose and group tags */
+.tagrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.tag { border: 1px solid var(--line); background: #fffaf0; color: var(--ink); border-radius: 999px; padding: 5px 11px; font-size: .85rem; cursor: pointer; font-family: inherit; }
+.tag.on { background: var(--turmeric); border-color: var(--kumkum); font-weight: 700; }
+.tag.clr { background: #f6d5cf; color: #8a1c15; }
+#shiva h4 { margin: 10px 0 2px; color: var(--ink-soft); }

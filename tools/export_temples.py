@@ -31,6 +31,7 @@ for i, (p, sno) in enumerate(marks):
     n = re.search(r'naalvar_present["\']?\s*:\s*\[([^\]]*)\]', ch)
     if n: r["saints"] = re.findall(r"[a-z]+", n.group(1))
 
+NAME_TA_FIX = {3: "தில்லை நடராஜர்"}  # names missing in the source
 SAINT = {"sambandar": 0, "appar": 1, "sundarar": 2, "manickavasakar": 3, "manickavasagar": 3}
 out = []
 for t in T:
@@ -40,7 +41,7 @@ for t in T:
         sa = sorted({v for k, v in SAINT.items() if k in t["saints"].lower()}) if "one or more" not in t["saints"] else []
     tree = (short(e.get("tree_en", "")), short(e.get("tree_ta", "")))
     if tree[0].lower().startswith("none"): tree = ("", "")
-    out.append([t["sno"], t["name"], NT.get(t["name"], ""), t["town"], short(e.get("town_ta", "")), t["district"], t["state"], t["region"],
+    out.append([t["sno"], t["name"], NT.get(t["name"], "") or NAME_TA_FIX.get(t["sno"], ""), t["town"], short(e.get("town_ta", "")), t["district"], t["state"], t["region"],
                 round(t["lat"], 5), round(t["lng"], 5), sa, short(e.get("goddess_en", "")), short(e.get("goddess_ta", "")),
                 tree[0], tree[1], short(e.get("pushkarini_en", "")), short(e.get("pushkarini_ta", ""))])
 extra = [  # great Chola temples that are not Paadal Petra Sthalams
