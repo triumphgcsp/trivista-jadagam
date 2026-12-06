@@ -183,6 +183,7 @@ function ampm(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 function renderChart(d) {
+  lastChart = d; $("#ai-btn").textContent = AI_TX()[0]; $("#ai-box").hidden = true;
   $("#result").hidden = false;
   const s = d.summary;
   $("#summary").innerHTML = `
@@ -254,6 +255,51 @@ $("#pdf-btn").addEventListener("click", async () => {
   btn.disabled = false; btn.textContent = t("pdf");
 });
 
+
+// ---------- Ask AI: the chart is calculated here; any AI app only explains it ----------
+let lastChart = null;
+const AI_TX = () => ({
+  ta: ["🤖 AI ஜோதிடரிடம் கேள்", "உங்கள் ஜாதகத் தகவல் நகலெடுக்கப்பட்டது. கீழே உள்ள AI-யைத் திறந்து ஒட்டவும் (paste), பிறகு உங்கள் கேள்வியைக் கேளுங்கள்.", "இவை வெளி AI சேவைகள்; உங்கள் பிறப்பு விவரம் அவர்களுக்குச் செல்லும். AI பதில்கள் வழிகாட்டல் மட்டுமே.", "மீண்டும் நகலெடு", "Tamil"],
+  en: ["🤖 Ask an AI astrologer", "Your chart details are copied. Open an AI below, paste, then ask your question.", "These are outside AI services; your birth details go to them. AI answers are guidance only.", "Copy again", "English"],
+  te: ["🤖 AI జ్యోతిష్కుడిని అడగండి", "మీ జాతక వివరాలు కాపీ అయ్యాయి. క్రింది AI తెరిచి పేస్ట్ చేసి, మీ ప్రశ్న అడగండి.", "ఇవి బయటి AI సేవలు; మీ జనన వివరాలు వారికి వెళ్తాయి. AI సమాధానాలు మార్గదర్శనం మాత్రమే.", "మళ్లీ కాపీ", "Telugu"],
+  kn: ["🤖 AI ಜ್ಯೋತಿಷಿಯನ್ನು ಕೇಳಿ", "ನಿಮ್ಮ ಜಾತಕ ವಿವರ ನಕಲಾಗಿದೆ. ಕೆಳಗಿನ AI ತೆರೆಯಿರಿ, ಪೇಸ್ಟ್ ಮಾಡಿ, ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ.", "ಇವು ಹೊರಗಿನ AI ಸೇವೆಗಳು; ನಿಮ್ಮ ಜನನ ವಿವರ ಅವರಿಗೆ ಹೋಗುತ್ತದೆ. AI ಉತ್ತರಗಳು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ.", "ಮತ್ತೆ ನಕಲಿಸಿ", "Kannada"],
+  ml: ["🤖 AI ജ്യോതിഷിയോട് ചോദിക്കുക", "നിങ്ങളുടെ ജാതക വിവരങ്ങൾ പകർത്തി. താഴെയുള്ള AI തുറന്ന് പേസ്റ്റ് ചെയ്ത് ചോദ്യം ചോദിക്കുക.", "ഇവ പുറത്തുള്ള AI സേവനങ്ങളാണ്; നിങ്ങളുടെ ജനന വിവരങ്ങൾ അവർക്ക് പോകും. AI ഉത്തരങ്ങൾ മാർഗ്ഗനിർദ്ദേശം മാത്രം.", "വീണ്ടും പകർത്തുക", "Malayalam"],
+  hi: ["🤖 AI ज्योतिषी से पूछें", "आपकी कुंडली का विवरण कॉपी हो गया। नीचे AI खोलें, पेस्ट करें, फिर अपना प्रश्न पूछें।", "ये बाहरी AI सेवाएँ हैं; आपका जन्म विवरण उन्हें जाएगा। AI के उत्तर केवल मार्गदर्शन हैं।", "फिर से कॉपी करें", "Hindi"],
+})[lang] || null;
+function aiPrompt(d) {
+  const L = AI_TX()[4];
+  const cur = d.dasas.find((x) => x.current), bh = cur?.bhuktis.find((b) => b.current);
+  const lines = [
+    `You are a careful South Indian (Tamil) Vedic astrologer. Below is a birth chart already calculated by the TRIVISTA site (sidereal, ${d.settings.ayanamsa} ayanamsa, Swiss Ephemeris).`,
+    "Rules: use ONLY this data; never recalculate positions or dates; if the data does not answer a question, say so. Name the chart factors behind each answer.",
+    "Give guidance, not certainty; no medical, legal or financial advice; suggest simple traditional remedies only (prayer, temple visit, charity).",
+    `Answer in ${L}. First give a short reading of the lagnam, Moon rasi, star and current dasa/bhukti, then wait for my questions.`,
+    "", `Name: ${d.name}`, `Birth: ${d.birth.date} ${d.birth.time} (${d.birth.weekday}), ${d.birth.place}, UTC+${d.birth.utc_offset}`,
+    `Lagnam: ${d.summary.lagnam} | Moon rasi: ${d.summary.rasi} | Star: ${d.summary.nakshatra} pada ${d.summary.padam}`,
+    "Planets (rasi, degree, star, pada, navamsa):",
+    ...d.planets.map((p) => `- ${p.name}${p.retrograde ? " (R)" : ""}: ${p.rasi} ${p.degree}, ${p.nakshatra} ${p.padam}, navamsa ${p.navamsa}`),
+    `Dasa balance at birth: ${t("balance")(d.balance)}`,
+    `Current: ${cur ? `${cur.lord} dasa (${cur.start} to ${cur.end})` : "-"}${bh ? `, ${bh.lord} bhukti (${bh.start} to ${bh.end})` : ""}`,
+    "Coming periods:", ...d.forecast.periods.slice(0, 12).map((p) => `- ${p.dasa}/${p.lord}: ${p.start} to ${p.end}`),
+    "Dosham check:", ...d.dosham.items.map((it) => `- ${it.name}: ${it.status_text}${it.reasons.length ? " (" + it.reasons.join("; ") + ")" : ""}${it.cancellations.length ? " cancellations: " + it.cancellations.join("; ") : ""}`),
+  ];
+  return lines.join("\n");
+}
+$("#ai-btn").addEventListener("click", async () => {
+  if (!lastChart) return;
+  const x = AI_TX(), text = aiPrompt(lastChart), box = $("#ai-box");
+  const copy = async () => { try { await navigator.clipboard.writeText(text); } catch (e) { /* shown in the box */ } };
+  await copy();
+  const q = encodeURIComponent(text.length < 6000 ? text : "");
+  box.hidden = false;
+  box.innerHTML = `<p><b>✓ ${esc(x[1])}</b></p>
+    <div class="row small"><a class="primary" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${q}">ChatGPT</a>
+      <a class="primary" target="_blank" rel="noopener" href="https://claude.ai/new?q=${q}">Claude</a>
+      <a class="primary" target="_blank" rel="noopener" href="https://gemini.google.com/app">Gemini</a>
+      <button class="ghost" id="ai-copy">${esc(x[3])}</button></div>
+    <textarea readonly rows="6" style="width:100%">${esc(text)}</textarea><p class="muted small">⚠ ${esc(x[2])}</p>`;
+  $("#ai-copy").onclick = copy;
+});
 // ---------- Porutham ----------
 let lists = null;
 async function fillMatchSelects() {
