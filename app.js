@@ -396,13 +396,27 @@ async function loadMonth() {
   const today = new Date().toISOString().slice(0, 10);
   let html = t("week").map((w) => `<div class="hd">${w}</div>`).join("");
   for (let i = 0; i < data.first_weekday; i++) html += "<div></div>";
-  html += data.days.map((d) => `<div class="day ${d.date === today ? "today" : ""}">
-      <span class="n">${Number(d.date.slice(8))}</span><span class="td">${esc(d.tamil_month)} ${d.tamil_day}</span>
-      <div>${esc(d.tithi)}</div><div>${esc(d.nakshatra)}</div>
+  html += data.days.map((d, i) => `<div class="day ${d.date === today ? "today" : ""} ${d.festivals.length ? "has-f" : ""}" data-i="${i}">
+      <span class="n">${Number(d.date.slice(8))}</span><span class="td"><span class="tm">${esc(d.tamil_month)} </span>${esc(d.tamil_day)}</span>
+      <div class="ti">${esc(d.tithi)}</div><div class="nk">${esc(d.nakshatra)}</div>
       <div class="rk">${t("rahu")}: ${esc(d.rahu_kalam)}</div>
       ${d.festivals.map((f) => `<div class="f">${esc(f)}</div>`).join("")}
     </div>`).join("");
   grid.innerHTML = html;
+  const detail = $("#day-detail");
+  const show = (i) => {
+    const d = data.days[i];
+    grid.querySelectorAll(".day.sel").forEach((x) => x.classList.remove("sel"));
+    grid.querySelector(`.day[data-i="${i}"]`)?.classList.add("sel");
+    detail.innerHTML = `<b>${esc(d.date)} · ${esc(d.weekday)}</b> <span class="muted">${esc(d.tamil_month)} ${esc(d.tamil_day)}</span>
+      <div>${t("tithi")}: ${esc(d.tithi)} · ${t("nakshatra")}: ${esc(d.nakshatra)}</div>
+      <div>${t("rahu")}: ${esc(d.rahu_kalam)}</div>
+      ${d.festivals.length ? `<div class="f">${d.festivals.map(esc).join(" · ")}</div>` : ""}`;
+    detail.hidden = false;
+  };
+  grid.onclick = (ev) => { const c = ev.target.closest(".day[data-i]"); if (c) show(+c.dataset.i); };
+  const ti = data.days.findIndex((d) => d.date === today);
+  show(ti >= 0 ? ti : 0);
 }
 $("#prev-month").addEventListener("click", () => { monthCursor.setMonth(monthCursor.getMonth() - 1); loadMonth(); });
 $("#next-month").addEventListener("click", () => { monthCursor.setMonth(monthCursor.getMonth() + 1); loadMonth(); });
