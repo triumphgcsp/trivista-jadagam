@@ -329,3 +329,8 @@ details.temple > div { margin: 3px 0 3px 1em; }
 #tm-q { width: 100%; box-sizing: border-box; margin: 6px 0; }
 .tm-q { width: 100%; box-sizing: border-box; margin: 6px 0; }
 .mtemples li { margin: 6px 0; } .kv-text { line-height: 1.9; } .kv-text h4 { color: var(--kumkum); }
+
+/* Navagraha yatra */
+.nv-map { width: 100%; max-width: 480px; display: block; margin: 8px auto; background: #fffaf0; border: 1px solid var(--line); border-radius: 10px; }
+.nv-list li { margin: 8px 0; } .nv-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #5a3a1a; margin-right: 6px; vertical-align: middle; }
+a.primary.sm, a.ghost.sm { display: inline-block; text-decoration: none; padding: 3px 10px; border-radius: 8px; margin: 2px 0; }

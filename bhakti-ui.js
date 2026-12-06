@@ -68,6 +68,30 @@
   };
   for (const l of Object.keys(T)) T[l].tab_bhakti = (TX[l] || TX.en).tab;
   const LI = { ta: 0, en: 1, te: 2, kn: 3, ml: 4, hi: 5 };
+  // Devotional songs: free to play on YouTube (official temple and music channels). We only link to a
+  // search in the chosen language, so nothing is copied and the listener picks the channel.
+  const SONG = {
+    ta: { title: "பக்திப் பாடல்கள் கேட்க (இலவசம்)", songs: "பாடல்கள்", live: "நேரலை", mantra: "மந்திர ஜபம்", note: "YouTube-இல் இலவசமாகக் கேட்கலாம்; அதிகாரப்பூர்வ கோயில் அல்லது இசை நிறுவனச் சேனல்களைத் தேர்ந்தெடுக்கவும்." },
+    en: { title: "Listen to devotional songs (free)", songs: "Songs", live: "Live", mantra: "Mantra chant", note: "Free on YouTube; prefer official temple or music-label channels." },
+    te: { title: "భక్తి పాటలు వినండి (ఉచితం)", songs: "పాటలు", live: "ప్రత్యక్షం", mantra: "మంత్ర జపం", note: "YouTube లో ఉచితం; అధికారిక ఆలయ లేదా సంగీత సంస్థ ఛానెళ్లు ఎంచుకోండి." },
+    kn: { title: "ಭಕ್ತಿ ಗೀತೆಗಳನ್ನು ಕೇಳಿ (ಉಚಿತ)", songs: "ಗೀತೆಗಳು", live: "ನೇರ ಪ್ರಸಾರ", mantra: "ಮಂತ್ರ ಜಪ", note: "YouTube ನಲ್ಲಿ ಉಚಿತ; ಅಧಿಕೃತ ದೇವಾಲಯ ಅಥವಾ ಸಂಗೀತ ಸಂಸ್ಥೆ ಚಾನೆಲ್‌ಗಳನ್ನು ಆರಿಸಿ." },
+    ml: { title: "ഭക്തിഗാനങ്ങൾ കേൾക്കുക (സൗജന്യം)", songs: "ഗാനങ്ങൾ", live: "തത്സമയം", mantra: "മന്ത്ര ജപം", note: "YouTube-ൽ സൗജന്യം; ഔദ്യോഗിക ക്ഷേത്ര അല്ലെങ്കിൽ സംഗീത ചാനലുകൾ തിരഞ്ഞെടുക്കുക." },
+    hi: { title: "भक्ति गीत सुनें (निःशुल्क)", songs: "भजन", live: "लाइव", mantra: "मंत्र जाप", note: "YouTube पर निःशुल्क; आधिकारिक मंदिर या संगीत कंपनी के चैनल चुनें।" },
+  };
+  const LANGNAME = { ta: "Tamil", en: "", te: "Telugu", kn: "Kannada", ml: "Malayalam", hi: "Hindi" };
+  const SONGWORD = { ta: "பக்தி பாடல்கள்", te: "భక్తి పాటలు", kn: "ಭಕ್ತಿ ಗೀತೆಗಳು", ml: "ഭക്തിഗാനങ്ങൾ", hi: "भजन", en: "devotional songs" };
+  function songs(id) {
+    const y = SONG[lang] || SONG.en, d = DEITY.find((q) => q[0] === id), nm = d[1][LI[lang] ?? 1], en = d[1][1].split(" (")[0];
+    const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+    const base = `${nm} ${SONGWORD[lang] || SONGWORD.en} ${LANGNAME[lang]}`.trim();
+    const mantra = TEXT[id]?.find((t) => t[0] === "m");
+    return `<div class="row small">
+      <a class="primary sm" target="_blank" rel="noopener" href="${yt(base)}">▶ ${y.songs}</a>
+      <a class="ghost sm" target="_blank" rel="noopener" href="${yt(base + " live")}&sp=EgJAAQ%253D%253D">🔴 ${y.live}</a>
+      ${mantra ? `<a class="ghost sm" target="_blank" rel="noopener" href="${yt(mantra[2] + " 108 times")}">📿 ${y.mantra}</a>` : ""}
+      <a class="ghost sm" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=${encodeURIComponent(en + " devotional " + LANGNAME[lang])}">YouTube Music</a></div>
+      <p class="muted small">${y.note}</p>`;
+  }
 
   // Devanagari -> Telugu / Kannada / Malayalam by Unicode block offset.
   const OFF = { te: 0x300, kn: 0x380, ml: 0x400 };
@@ -152,6 +176,7 @@
         <p class="bh-text">${esc(script(dv, en)).replace(/\n/g, "<br>")}</p>
         ${lang !== "en" ? `<p class="muted small bh-en">${esc(en).replace(/\n/g, "<br>")}</p>` : ""}
         <button class="ghost sm" data-copy="${i}">${x.copy}</button> <button class="ghost sm" data-japa="1">📿 ${x.count}</button></div>`).join("")}
+      <h3 class="bh-title">🎵 ${SONG[lang]?.title || SONG.en.title}</h3>${songs(sel)}
       <h3 class="bh-title">${x.stotras}</h3><div id="bh-st" class="muted">…</div>
       <p class="muted small">${x.note}</p></div>`;
     loadStotras().then((all) => {
