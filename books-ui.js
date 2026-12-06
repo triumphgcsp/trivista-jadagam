@@ -37,6 +37,7 @@
     const x = X(), k = K.kural[i], c = chapOf(i);
     return `<div class="kural"><div class="muted small">${i + 1} · ${c[1]} (${c[2]}) · ${c[3]}</div>
       <p class="k-lines">${esc(k[0])}<br>${esc(k[1])}</p>
+      ${!["ta", "en"].includes(lang) && globalThis.__taScript ? `<p class="k-lines">${esc(globalThis.__taScript(k[0], lang))}<br>${esc(globalThis.__taScript(k[1], lang))}</p>` : ""}
       ${lang !== "ta" ? `<p class="muted small"><i>${esc(k[5])}</i></p>` : ""}
       ${lang === "ta" ? `<p><b>${x.urai}:</b> ${esc(k[2])}</p>` : ""}
       <p><b>${x.en}:</b> ${esc(k[3])}</p>
