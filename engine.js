@@ -494,7 +494,16 @@ function festivalsFor(p, region = "tamil", lunar = null) {
   if (mr(p) === 18 && !(prev && mr(prev) === 18)) k.push("sankatahara");
   if (region === "tamil") {
     const nk = (q) => Math.floor(moonLon(q.sunrise_jd) / NAK_SPAN);
-    if (nk(p) === 2 && !(prev && nk(prev) === 2) && !k.includes("karthigai_deepam")) k.push("karthigai");
+    if (nk(p) === 2 && !(prev && nk(prev) === 2) && !k.includes("karthigai_deepam")) k.push(m === 3 ? "aadi_krithigai" : "karthigai");
+    // Star festivals follow the nakshatra at midday (Thaipusam 2027 falls on 22 Jan this way).
+    const nkM = (q) => Math.floor(moonLon(q.sunrise_jd + 0.5 * (q.sunset_jd - q.sunrise_jd)) / NAK_SPAN);
+    // …and must fall at the full moon (chaturdasi or pournami), as these are full-moon festivals.
+    const full = (q) => q.tithi >= 12 && q.tithi <= 14;
+    const star = (n) => full(p) && nkM(p) === n && !(prev && full(prev) && nkM(prev) === n);
+    if (m === 9 && star(7)) k.push("thaipusam");
+    if (m === 11 && star(11)) k.push("panguni_uthiram");
+    if (m === 1 && star(15)) k.push("vaikasi_visakam");
+    if (m === 6 && onT(5, "aparahna")) k.push("skanda_sashti");   // Soorasamharam is in the evening
     if ((T.regional.kari_naal[String(m)] || []).includes(d)) k.push("kari_naal");
     if (T.regional.vasthu_naal[String(m)] === d) k.push("vasthu_naal");
   }
