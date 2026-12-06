@@ -1,0 +1,13 @@
+@font-face { font-family: 'Cinzel'; font-weight: 800; font-display: swap; src: url(/fonts/Cinzel-800.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Tamil'; font-weight: 400; font-display: swap; src: url(/fonts/NotoSansTamil-400.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Tamil'; font-weight: 600; font-display: swap; src: url(/fonts/NotoSansTamil-600.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Serif Tamil'; font-weight: 600; font-display: swap; src: url(/fonts/NotoSerifTamil-600.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Serif Tamil'; font-weight: 700; font-display: swap; src: url(/fonts/NotoSerifTamil-700.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Devanagari'; font-weight: 400; font-display: swap; src: url(/fonts/NotoSansDevanagari-400.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Devanagari'; font-weight: 600; font-display: swap; src: url(/fonts/NotoSansDevanagari-600.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Kannada'; font-weight: 400; font-display: swap; src: url(/fonts/NotoSansKannada-400.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Kannada'; font-weight: 600; font-display: swap; src: url(/fonts/NotoSansKannada-600.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Malayalam'; font-weight: 400; font-display: swap; src: url(/fonts/NotoSansMalayalam-400.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Malayalam'; font-weight: 600; font-display: swap; src: url(/fonts/NotoSansMalayalam-600.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Telugu'; font-weight: 400; font-display: swap; src: url(/fonts/NotoSansTelugu-400.ttf) format('truetype'); }
+@font-face { font-family: 'Noto Sans Telugu'; font-weight: 600; font-display: swap; src: url(/fonts/NotoSansTelugu-600.ttf) format('truetype'); }

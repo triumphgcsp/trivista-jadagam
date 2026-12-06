@@ -1,0 +1,12 @@
+# One-click deploy on Render (render.com): New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: trivista-jadagam
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: SOURCE_URL
+        sync: false
+      - key: PDF_CONCURRENCY
+        value: "1"
