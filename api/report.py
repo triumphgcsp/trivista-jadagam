@@ -78,6 +78,12 @@ th { color: #6b5532; font-weight: 600; }
 .fc.now { border-left-color: #9b1c18; background: #fff1d6; }
 .fc span { float: right; font-size: 9pt; color: #6b4a1f; }
 .fc p { margin: 2px 0 0; font-size: 9.5pt; }
+.dsm { break-inside: avoid; border-left: 3px solid #b8860b; padding: 3px 8px; margin: 4px 0; background: #fffaf0; }
+.dsm.none { border-left-color: #2f7a3a; } .dsm.present { border-left-color: #a3221b; } .dsm.cancelled { border-left-color: #c98a12; }
+.dsb { float: right; font-weight: 700; font-size: 9.5pt; }
+.dsm.none .dsb { color: #1f5a28; } .dsm.present .dsb { color: #8a1c15; } .dsm.cancelled .dsb { color: #7a5208; }
+.dsm ul { margin: 2px 0 0; padding-left: 16px; font-size: 9.5pt; } .dsm li.ok { color: #2f6b2f; list-style: none; margin-left: -12px; }
+.dnote { font-size: 9pt; color: #7a3b12; background: #fff3dc; border: 0.6px dashed #d9a441; padding: 4px 8px; }
 table.areas { margin: 3px 0 6px; font-size: 8.8pt; }
 table.areas th { width: 24%; text-align: left; vertical-align: top; background: #fbf0d8; }
 h3.fcd { margin: 10px 0 2px; font-size: 11pt; color: #7a1d14; }
@@ -105,6 +111,15 @@ def _chart(boxes: dict, names: list, title: str, sub: str) -> str:
         ps = " ".join(f'<span class="{"l" if p in ("ல", "Asc", "ల", "ಲ", "ല", "ल") else ""}">{_e(p)}</span>' for p in boxes[str(sign)])
         out.append(f'<div class="cell">{ps}<span class="s">{_e(names[sign])}</span></div>')
     return f'<div class="chart">{"".join(out)}</div>'
+
+
+def _dosham(D: dict) -> str:
+    items = "".join(
+        f"<div class=\"dsm {it['status']}\"><b>{_e(it['name'])}</b> <span class=\"dsb\">{_e(it['status_text'])}</span><ul>"
+        + "".join(f"<li>{_e(r)}</li>" for r in it["reasons"])
+        + "".join(f"<li class=\"ok\">✓ {_e(r)}</li>" for r in it["cancellations"]) + "</ul></div>"
+        for it in D["items"])
+    return f"<h2>{_e(D['title'])}</h2>{items}<p class=\"dnote\">⚠ {_e(D['note'])}</p>"
 
 
 def build_html(c: dict, lang: str) -> str:
@@ -157,6 +172,7 @@ def build_html(c: dict, lang: str) -> str:
 {_chart(c['navamsa_chart'], c['rasi_names'], L['navamsa'], c['name'])}</div>
 <h2>{L['planets']}</h2>
 <table><tr><th>{L['planet']}</th><th>{L['rasi']}</th><th>{L['degree']}</th><th>{L['star']}</th><th>{L['padam']}</th><th>{L['navamsa']}</th></tr>{planets}</table>
+{_dosham(c['dosham'])}
 <h2>{L['forecast']}</h2>
 <p>{fc['from']} – {fc['to']}</p>
 {fc_rows}

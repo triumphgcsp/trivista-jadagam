@@ -28,6 +28,7 @@ from engine.names import (FULL_MOON, KARANA_FIXED, KARANA_MOVABLE, NAKSHATRA, NE
                           YOGA, lang_or_default)
 from engine.bhukti_text import bhukti_text
 from engine.detail_text import details
+from engine import dosham as dosham_mod
 from engine.predictions import DASA_TEXT, DISCLAIMER, FESTIVAL
 
 from . import report
@@ -199,6 +200,7 @@ def build_chart(inp: BirthInput) -> dict:
         "planets": planets,
         "dasas": dasas,
         "forecast": {"years": FORECAST_YEARS, "from": forecast_from, "to": forecast_to, "periods": forecast},
+        "dosham": dosham_mod.check({b.key: b.rasi for b in c["bodies"]}, lang, PLANET[lang], RASI[lang]),
         "disclaimer": DISCLAIMER[lang],
     }
 

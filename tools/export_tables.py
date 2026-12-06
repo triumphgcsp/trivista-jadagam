@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT))
 import engine  # noqa: F401  (merges extra languages)
 from engine import names, predictions, porutham, numerology, places, bhukti_text, detail_text
 from api import report
+from engine import dosham
 
 
 def sets(d):
@@ -37,6 +38,7 @@ T = {
     "numerology": {"chaldean": numerology.CHALDEAN, "planet_of": numerology.PLANET_OF,
                    "friendly": sets(numerology.FRIENDLY), "fit": numerology.FIT},
     "places": [{"name_en": en, "name_ta": ta, "lat": lat, "lon": lon, "tz": tz} for en, ta, lat, lon, tz in places.PLACES],
+    "dosham": dosham.TEXT,
     "report": {"labels": report.LABELS, "retro": report.RETRO, "layout": report.LAYOUT,
                "css": report.CSS.split("@page")[1].join("@page") if False else "@page" + report.CSS.split("@page", 1)[1]},
 }

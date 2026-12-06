@@ -182,3 +182,17 @@ def test_detailed_areas_all_languages():
         for planet in ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"]:
             assert [a["key"] for a in details(lang, planet)] == AREAS
             assert all(DETAIL[lang][planet][a].strip() for a in AREAS)
+
+
+def test_dosham_check():
+    from engine import dosham
+    from engine.names import PLANET, RASI
+    # Taradevi 28-06-2017 23:00 Namakkal: Kumbam lagnam, Ketu in lagnam, Rahu in 7th, Mars in Mithunam
+    r = {"lagna": 10, "moon": 4, "venus": 0, "mars": 2, "jupiter": 5, "rahu": 4, "ketu": 10}
+    d = dosham.check(r, "en", PLANET["en"], RASI["en"])
+    assert [i["status"] for i in d["items"]] == ["none", "present"]
+    # Mars in 7th from Mesham lagnam in Thulam, Jupiter in Kumbam aspects it (7th from Jupiter? no: 9th) -> cancelled
+    r2 = {"lagna": 0, "moon": 3, "venus": 3, "mars": 6, "jupiter": 10, "rahu": 2, "ketu": 8}
+    d2 = dosham.check(r2, "ta", PLANET["ta"], RASI["ta"])
+    assert d2["items"][0]["status"] == "cancelled"
+    assert all(set(dosham.TEXT[l]) == set(dosham.TEXT["en"]) for l in dosham.TEXT)
