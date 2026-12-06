@@ -18,6 +18,7 @@ const loadLibs = () => (libs ??= Promise.all([
 ]));
 
 const e = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" }[c]));
+const ampm = (t) => { const [h, m] = String(t).split(":").map(Number); return Number.isNaN(h) ? t : `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 const LEAD = ["ல", "Asc", "ల", "ಲ", "ല", "ल"];
 
 function chart(T, boxes, names, title, sub) {
@@ -70,7 +71,7 @@ export function buildHtml(c, lang, T) {
 <h1>${e(c.name)} · ${L.title}</h1>
 <div class="leaf grid">
  <div><div class="k">${L.date}</div><div class="v">${e(b.date)} · ${e(b.weekday)}</div></div>
- <div><div class="k">${L.time}</div><div class="v">${e(b.time)} (UTC+${b.utc_offset})</div></div>
+ <div><div class="k">${L.time}</div><div class="v">${e(ampm(b.time))} (UTC+${b.utc_offset})</div></div>
  <div><div class="k">${L.place}</div><div class="v">${e(b.place)} (${(+b.lat).toFixed(4)}, ${(+b.lon).toFixed(4)})</div></div>
  <div><div class="k">${L.lagnam}</div><div class="v">${e(s.lagnam)}</div></div>
  <div><div class="k">${L.rasi}</div><div class="v">${e(s.rasi)}</div></div>

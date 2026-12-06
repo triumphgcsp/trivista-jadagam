@@ -23,6 +23,10 @@
       case "panchang": return E.panchangDay(q);
       case "month": return E.panchangMonth(q);
       case "transits": return E.transits(q);
+      case "palan": return E.rasiPalan(q);
+      case "muhurtham": return E.muhurtham(q);
+      case "names": return E.babyNames(q);
+      case "palan_labels": return E.palanLabels(q);
       case "chart/pdf": {
         const data = E.buildChart(body);
         const blob = await (await pdf()).makePdf(data, E.langOrDefault(body.lang || "ta"), E.tables());

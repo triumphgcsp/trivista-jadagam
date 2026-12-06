@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))
 import engine  # noqa: F401  (merges extra languages)
 from engine import names, predictions, porutham, numerology, places, bhukti_text, detail_text
 from api import report
-from engine import dosham, regional
+from engine import dosham, regional, palan
 
 
 def sets(d):
@@ -39,11 +39,13 @@ T = {
                    "friendly": sets(numerology.FRIENDLY), "fit": numerology.FIT},
     "places": [{"name_en": en, "name_ta": ta, "lat": lat, "lon": lon, "tz": tz} for en, ta, lat, lon, tz in places.PLACES],
     "dosham": dosham.TEXT,
+    "palan": {"rating": palan.RATING, "text": palan.TEXT, "label": palan.LABEL, "muhurtham": palan.MUHURTHAM,
+              "syllables": palan.SYLLABLES, "names": palan.NAMES},
     "regional": {"lunar_month": regional.LUNAR_MONTH, "adhika": regional.ADHIKA,
                  "paksha_short": regional.PAKSHA_SHORT, "festival": regional.FESTIVAL,
                  **{k.lower(): getattr(regional, k) for k in ["GOWRI_DAY", "GOWRI_NIGHT", "GOWRI_GOOD", "GOWRI_NAME",
                     "HORAI_ORDER", "WEEKDAY_LORD", "HORAI_GOOD", "LABEL", "YEAR_NAME", "KARI_NAAL", "VASTHU_NAAL",
-                    "FESTIVAL_EXTRA"]}},
+                    "FESTIVAL_EXTRA", "HORAI_USE"]}},
     "report": {"labels": report.LABELS, "retro": report.RETRO, "layout": report.LAYOUT,
                "css": report.CSS.split("@page")[1].join("@page") if False else "@page" + report.CSS.split("@page", 1)[1]},
 }

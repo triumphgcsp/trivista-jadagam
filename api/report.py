@@ -101,6 +101,11 @@ def _e(x) -> str:
     return html.escape(str(x))
 
 
+def _ampm(t: str) -> str:
+    h, m = (int(x) for x in t.split(":"))
+    return f"{h % 12 or 12}:{m:02d} {'AM' if h < 12 else 'PM'}"
+
+
 def _chart(boxes: dict, names: list, title: str, sub: str) -> str:
     out = []
     for i, sign in enumerate(LAYOUT):
@@ -161,7 +166,7 @@ def build_html(c: dict, lang: str) -> str:
 <h1>{_e(c['name'])} · {L['title']}</h1>
 <div class="leaf grid">
  <div><div class="k">{L['date']}</div><div class="v">{_e(b['date'])} · {_e(b['weekday'])}</div></div>
- <div><div class="k">{L['time']}</div><div class="v">{_e(b['time'])} (UTC+{b['utc_offset']})</div></div>
+ <div><div class="k">{L['time']}</div><div class="v">{_e(_ampm(b['time']))} (UTC+{b['utc_offset']})</div></div>
  <div><div class="k">{L['place']}</div><div class="v">{_e(b['place'])} ({b['lat']:.4f}, {b['lon']:.4f})</div></div>
  <div><div class="k">{L['lagnam']}</div><div class="v">{_e(s['lagnam'])}</div></div>
  <div><div class="k">{L['rasi']}</div><div class="v">{_e(s['rasi'])}</div></div>

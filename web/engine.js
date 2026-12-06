@@ -534,7 +534,8 @@ function dayExtras(p, lang, tz) {
   const order = R.horai_order, first = order.indexOf(R.weekday_lord[wd]);
   const hspans = [...parts(sr, ss, 12), ...parts(ss, nsr, 12)];
   const horai = hspans.map(([a, b], i) => { const lord = order[(first + i) % 7];
-    return { name: N("PLANET", lang)[lord], start: fmt(a), end: fmt(b), good: R.horai_good.includes(lord) }; });
+    return { name: N("PLANET", lang)[lord], start: fmt(a), end: fmt(b), good: R.horai_good.includes(lord),
+             use: R.horai_use[lang][lord], night: i >= 12, from_ms: msFromJd(a), to_ms: msFromJd(b) }; });
   const clean = (arr) => arr.map(({ s, e, ...r }) => r);
   return { labels: { gowri: L.gowri, day: L.day, night: L.night, nalla: L.nalla, horai: L.horai, good: L.good },
            gowri: { day: clean(day), night: clean(night) },
@@ -631,7 +632,9 @@ export function panchangMonth(q) {
       if (sign !== tm) { tm = sign; td = 1; } else td += 1;
     }
     p.tamil_month = tm; p.tamil_day = td;
-    days.push(panchangJson(p, lang, tz));
+    const pj = panchangJson(p, lang, tz);
+    Object.defineProperty(pj, "_raw", { value: { tithi: p.tithi, nakshatra: p.nakshatra, tamil_month: tm }, enumerable: false });
+    days.push(pj);
   }
   return { year, month, first_weekday: pyWeekday(year, month, 1), days };
 }
@@ -736,3 +739,74 @@ export function places(q) {
   }
   return out;
 }
+
+// ---------- palan.py: rasi palan (gochara), muhurtham days, baby names ----------
+const houseOf = (planetSign, rasi) => mod(planetSign - rasi, 12) + 1;
+function gochara(lang, planet, sign, rasi) {
+  const P = T.palan, n = houseOf(sign, rasi);
+  return { n, sign: N("RASI", lang)[sign], rating: P.rating[planet][n - 1], text: P.text[lang][planet][n - 1] };
+}
+export function rasiPalan(q, nowMs = Date.now()) {
+  const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata", L = T.palan.label[lang];
+  const rasi = +q.rasi;
+  if (!(rasi >= 0 && rasi <= 11)) throw new ApiError(422, "Choose a rasi");
+  checkTz(tz);
+  const lat = num(q.lat, 13.0827), lon = num(q.lon, 80.2707);
+  const base = q.date ? parseDate(q.date) : tzParts(nowMs, tz);
+  const RS = N("RASI", lang), PL = N("PLANET", lang), R = T.palan.label[lang].rating;
+  const moonSign = (day) => Math.floor(sidereal(sunTimes(day, tz, lat, lon)[0], "moon")[0] / 30);
+  const today = gochara(lang, "moon", moonSign(base), rasi);
+  const week = [];
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(base.y, base.m, base.d, i), g = gochara(lang, "moon", moonSign(d), rasi);
+    week.push({ date: isoDate(d), weekday: N("WEEKDAY", lang)[pyWeekday(d.y, d.m, d.d)], house: g.n, sign: g.sign,
+                rating: g.rating, rating_text: R[g.rating], chandrashtamam: g.n === 8 });
+  }
+  const jd = jdFromMs(Date.UTC(base.y, base.m - 1, base.d, 6));
+  const tr = transits({ lang, tz, date: isoDate(base) }).items;
+  const slow = ["jupiter", "saturn", "rahu"].map((pl) => {
+    const sign = Math.floor(sidereal(jd, pl)[0] / 30), g = gochara(lang, pl, sign, rasi);
+    const nx = tr.find((x) => x.key === pl && !x.past);
+    let next = null;
+    if (nx) {
+      const ns = RS.indexOf(nx.to.split(" · ")[0]), gn = gochara(lang, pl, ns, rasi);
+      next = { date: nx.date, text: fill(L.next, { date: nx.date, sign: gn.sign, n: gn.n }), palan: gn.text, rating: gn.rating, rating_text: R[gn.rating] };
+    }
+    return { key: pl, planet: PL[pl] + (pl === "rahu" ? " · " + PL.ketu : ""), house: g.n,
+             where: fill(L.planet_in, { planet: PL[pl], n: g.n, sign: g.sign }), text: g.text, rating: g.rating, rating_text: R[g.rating], next };
+  });
+  return {
+    rasi: RS[rasi], labels: { today: L.today, week: L.week, year: L.year, chandrashtamam: L.chandrashtamam, sample: L.sample },
+    today: { where: fill(L.moon_in, { n: today.n, sign: today.sign }), text: today.text, rating: today.rating,
+             rating_text: R[today.rating], chandrashtamam: today.n === 8 },
+    week, year: slow, disclaimer: T.disclaimer[lang],
+  };
+}
+export function muhurtham(q) {
+  const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata", M = T.palan.muhurtham;
+  const m = panchangMonth({ ...q, lang: "ta" });           // rules use the Tamil solar month
+  const loc = lang === "ta" ? m : panchangMonth(q);
+  const days = [];
+  m.days.forEach((d, i) => {
+    const day = parseDate(d.date), wd = pyWeekday(day.y, day.m, day.d);
+    const raw = d._raw;
+    if (!M.weekdays.includes(wd) || !M.tithi.includes(raw.tithi) || !M.nakshatra.includes(raw.nakshatra)) return;
+    if (M.skip_tamil_month.includes(raw.tamil_month)) return;
+    if (d.festivals.includes(T.regional.festival_extra.ta.kari_naal)) return;
+    const l = loc.days[i];
+    days.push({ date: d.date, weekday: l.weekday, tithi: l.tithi, nakshatra: l.nakshatra, paksha: l.paksha,
+                month_day: `${l.tamil_month} ${l.tamil_day}`, rahu_kalam: l.rahu_kalam, yamagandam: l.yamagandam });
+  });
+  return { title: T.palan.label[lang].muhurtham, note: T.palan.label[lang].muhurtham_note, days };
+}
+export function babyNames(q) {
+  const lang = langOrDefault(q.lang || "ta"), n = +q.nakshatra, L = T.palan.label[lang];
+  if (!(n >= 0 && n <= 26)) throw new ApiError(422, "Choose a nakshatra");
+  const syl = T.palan.syllables[n];
+  const starts = (name, s) => name.toLowerCase().replace(/\s/g, "").startsWith(s.toLowerCase());
+  const pick = (g) => T.palan.names.filter(([en, , gg]) => gg === g && syl.some((s) => starts(en, s)))
+    .map(([en, ta]) => ({ en, ta }));
+  return { nakshatra: N("NAKSHATRA", lang)[n], syllables: syl.map((s, i) => ({ padam: i + 1, sound: s })),
+           labels: { syllables: L.syllables, boy: L.boy, girl: L.girl }, boy: pick("b"), girl: pick("g") };
+}
+export const palanLabels = (q) => T.palan.label[langOrDefault(q.lang || "ta")];
