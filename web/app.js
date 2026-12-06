@@ -183,7 +183,7 @@ function ampm(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 function renderChart(d) {
-  lastChart = d; $("#ai-btn").textContent = $("#ai-btn-top").textContent = AI_TX()[0]; $("#ai-box").hidden = true; aiChatReset();
+  lastChart = d; $("#ai-btn-top").textContent = (CHAT_TX[lang] || CHAT_TX.en).title; $("#ai-btn-top").hidden = !TRIVISTA_AI_URL; $("#ai-box").hidden = true; aiChatReset();
   $("#result").hidden = false;
   const s = d.summary;
   $("#summary").innerHTML = `
