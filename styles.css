@@ -305,3 +305,9 @@ table.mu { width: 100%; border-collapse: collapse; } table.mu td { padding: 6px 
 .compass .dial span:nth-child(3) { bottom: 6px; left: 50%; transform: translateX(-50%); }
 .compass .dial span:nth-child(4) { left: 8px; top: 50%; transform: translateY(-50%); }
 .compass .needle { position: absolute; left: 50%; top: 18px; bottom: 50%; width: 4px; margin-left: -2px; background: var(--kumkum); border-radius: 2px; }
+
+/* Bhakti tab */
+.mantra { border-top: 1px dashed var(--line); padding: 10px 0; }
+.bh-text { font-size: 1.2rem; line-height: 1.8; font-weight: 600; color: var(--kumkum); margin: 4px 0; }
+.bh-en { font-style: italic; }
+.pill.on { background: var(--turmeric); }
