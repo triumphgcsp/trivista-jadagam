@@ -427,3 +427,7 @@ fetch("/api/config").then((r) => r.json()).then((c) => {
     $("#source-link").hidden = false;
   }
 }).catch(() => {}).finally(applyLang);
+
+// Keep the chosen section button in view on phones.
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () =>
+  b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })));

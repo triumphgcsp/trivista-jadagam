@@ -4,9 +4,9 @@
   const realFetch = window.fetch.bind(window);
   const base = document.currentScript ? document.currentScript.src : location.href;
   let ready = null;
-  const engine = () => (ready ??= import(new URL("engine.js", base).href).then(async (E) => { await E.init(); return E; }));
+  const engine = () => (ready ??= import(new URL("engine.js" + new URL(base).search, base).href).then(async (E) => { await E.init(); return E; }));
   let pdfMod = null;
-  const pdf = () => (pdfMod ??= import(new URL("pdf.js", base).href));
+  const pdf = () => (pdfMod ??= import(new URL("pdf.js" + new URL(base).search, base).href));
 
   const json = (data, status = 200) => new Response(JSON.stringify(data), {
     status, headers: { "Content-Type": "application/json" } });
