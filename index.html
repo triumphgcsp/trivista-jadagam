@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#7a1c14">
 <link rel="apple-touch-icon" href="brand/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=20261206u">
+<link rel="stylesheet" href="styles.css?v=20261206v">
 </head>
 <body>
 <header class="top">
@@ -263,7 +263,7 @@
 
     <div id="result" hidden>
       <div class="leaf-card summary" id="summary"></div>
-      <button class="primary ai-top" id="ai-btn-top"></button>
+      <button class="primary ai-top" id="ai-btn-top" hidden></button>
       <div class="charts">
         <div class="leaf-card"><div class="chart" id="rasi-chart"></div></div>
         <div class="leaf-card"><div class="chart" id="nav-chart"></div></div>
@@ -288,7 +288,7 @@
       <div class="actions">
         <button class="primary" id="pdf-btn" data-t="pdf"></button>
         <button class="ghost" onclick="window.print()" data-t="print"></button>
-        <button class="ghost" id="ai-btn"></button>
+        <button class="ghost" id="ai-btn" hidden></button>
       </div>
       <div class="leaf-card" id="ai-box" hidden></div>
       <div class="leaf-card ai-chat" id="ai-chat" hidden></div>
@@ -418,18 +418,18 @@
   <span id="source-link" hidden>· <a target="_blank" rel="noopener" data-t="source"></a></span>
   · Swiss Ephemeris
 </footer>
-<script src="local-api.js?v=20261206u"></script>
-<script src="lang-extra.js?v=20261206u"></script>
-<script src="app.js?v=20261206u"></script>
-<script src="keyboard.js?v=20261206u"></script>
-<script src="palan-ui.js?v=20261206u"></script>
-<script src="tools-ui.js?v=20261206u"></script>
-<script src="bhakti-ui.js?v=20261206u"></script>
-<script src="books-ui.js?v=20261206u"></script>
-<script src="shiva-ui.js?v=20261206u"></script>
-<script src="perumal-ui.js?v=20261206u"></script>
-<script src="murugan-ui.js?v=20261206u"></script>
-<script src="navagraha-ui.js?v=20261206u"></script>
+<script src="local-api.js?v=20261206v"></script>
+<script src="lang-extra.js?v=20261206v"></script>
+<script src="app.js?v=20261206v"></script>
+<script src="keyboard.js?v=20261206v"></script>
+<script src="palan-ui.js?v=20261206v"></script>
+<script src="tools-ui.js?v=20261206v"></script>
+<script src="bhakti-ui.js?v=20261206v"></script>
+<script src="books-ui.js?v=20261206v"></script>
+<script src="shiva-ui.js?v=20261206v"></script>
+<script src="perumal-ui.js?v=20261206v"></script>
+<script src="murugan-ui.js?v=20261206v"></script>
+<script src="navagraha-ui.js?v=20261206v"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
