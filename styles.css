@@ -334,3 +334,28 @@ details.temple > div { margin: 3px 0 3px 1em; }
 .nv-map { width: 100%; max-width: 480px; display: block; margin: 8px auto; background: #fffaf0; border: 1px solid var(--line); border-radius: 10px; }
 .nv-list li { margin: 8px 0; } .nv-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #5a3a1a; margin-right: 6px; vertical-align: middle; }
 a.primary.sm, a.ghost.sm { display: inline-block; text-decoration: none; padding: 3px 10px; border-radius: 8px; margin: 2px 0; }
+
+.special-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.special-grid > div { background: #fffaf0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
+.special-grid .good { background: #eaf7ea; } .special-grid .bad { background: #fdecea; }
+.horai-grid .badc { opacity: .7; }
+
+/* Festival symbols on calendar days */
+.month .day .ficons { position: absolute; top: 3px; right: 3px; display: flex; gap: 2px; }
+.month .day .ficons i { font-style: normal; font-size: .72rem; line-height: 1; width: 1.25rem; height: 1.25rem; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+@media (max-width: 760px) {
+  .month .day.has-f::after { display: none; }
+  .month .day .ficons { top: auto; bottom: 2px; right: 50%; transform: translateX(50%); }
+  .month .day .ficons i { width: .95rem; height: .95rem; font-size: .55rem; }
+  .month .day .ficons i:nth-child(n+3) { display: none; }
+}
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .8rem; margin: 6px 0; }
+.cal-legend i { font-style: normal; display: inline-flex; width: 1.2rem; height: 1.2rem; border-radius: 50%; align-items: center; justify-content: center; margin-right: 3px; font-size: .7rem; }
+
+.month .day { position: relative; }
+
+@media (max-width: 760px) {
+  .month .day .ficons { position: static; transform: none; justify-content: center; margin-top: 2px; }
+  .month .day { min-height: 64px; }
+}

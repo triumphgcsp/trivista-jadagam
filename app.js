@@ -317,6 +317,10 @@ async function runMatch() {
     <div class="table-wrap"><table><tr><th>${t("porutham")}</th><th>${t("result")}</th></tr>
       ${d.items.map((i) => `<tr><td>${esc(i.name)}${i.critical ? ` <span class="badge">${t("critical")}</span>` : ""}</td>
         <td class="${cls(i.score)}">${esc(i.result)}</td></tr>`).join("")}</table></div>
+    ${d.ashtakoota ? `<h3>${esc(d.ashtakoota.title)}</h3>
+      <div class="score"><span class="big">${d.ashtakoota.total}/36</span><strong class="${d.ashtakoota.ok ? "ok" : "bad"}">${esc(d.ashtakoota.verdict)}</strong></div>
+      <div class="table-wrap"><table>${d.ashtakoota.items.map((i) => `<tr><td>${esc(i.name)}</td>
+        <td class="${i.score === i.max ? "ok" : i.score === 0 ? "bad" : "mid"}">${i.score} / ${i.max}</td></tr>`).join("")}</table></div>` : ""}
     <p class="disclaimer">${esc(d.disclaimer)}</p>`;
   box.scrollIntoView({ behavior: "smooth" });
 }
@@ -386,7 +390,7 @@ async function loadToday() {
       ${item("yoga", p.yoga)}${item("karana", p.karana)}
       ${item("rahu", p.rahu_kalam, true)}${item("yama", p.yamagandam, true)}${item("kuligai", p.kuligai, true)}
     </div>
-    ${p.festivals.length ? `<div class="fest">${p.festivals.map(esc).join(" · ")}</div>` : ""}
+    ${p.festivals.length ? `<div class="fest">${p.festivals.map((f, k) => `${p.fkeys?.[k] ? ficon(p.fkeys[k])[1] + " " : ""}${esc(f)}`).join(" · ")}</div>` : ""}
     `;
   renderExtras(p);
   loadTransits(dt);
@@ -405,8 +409,34 @@ function renderExtras(p) {
         const now = Date.now() >= h.from_ms && Date.now() < h.to_ms;
         return `<div class="${h.good ? "good" : ""} ${now ? "now" : ""}"><b>${esc(h.name)}${now ? ` <span class="badge">${t("now")}</span>` : ""}</b>
           <span>${esc(h.start)} – ${esc(h.end)}</span><small>${esc(h.use)}</small></div>`; }).join("")}</div>`).join("")}
-    </details>`;
+    </details>
+    ${p.special ? `<h3>${esc(L.special)}</h3><div class="special-grid">
+      <div><b>${esc(L.brahma)}</b><span>${esc(p.special.brahma)}</span></div>
+      <div><b>${esc(L.abhijit)}</b><span>${esc(p.special.abhijit)}</span></div>
+      <div><b>${esc(L.moonrise)}</b><span>${esc(p.special.moonrise)}</span></div>
+      <div><b>${esc(L.moonset)}</b><span>${esc(p.special.moonset)}</span></div>
+      <div><b>${esc(L.ayana)}</b><span>${esc(p.special.ayana)}</span></div>
+      <div><b>${esc(L.ghati)}</b><span id="ghati-clock" data-sr="${p.special.sunrise_ms}" data-nsr="${p.special.next_sunrise_ms}">—</span></div>
+      ${p.special.yogas.length ? `<div class="good"><b>${esc(L.yogas)}</b><span>${p.special.yogas.map(esc).join(", ")}</span></div>` : ""}
+      ${p.special.panchak ? `<div class="bad"><b>⚠</b><span>${esc(L.panchak)}</span></div>` : ""}</div>` : ""}
+    ${p.choghadiya ? `<details class="horai"><summary>${esc(L.chog)}</summary>
+      ${[["day", L.day], ["night", L.night]].map(([k, lab]) => `<h4>${esc(lab)}</h4><div class="horai-grid">${p.choghadiya[k].map((h) => {
+        const now = Date.now() >= h.from_ms && Date.now() < h.to_ms;
+        return `<div class="${h.good ? "good" : h.mid ? "" : "badc"} ${now ? "now" : ""}"><b>${esc(h.name)}${now ? ` <span class="badge">${t("now")}</span>` : ""}</b><span>${esc(h.start)} – ${esc(h.end)}</span></div>`; }).join("")}</div>`).join("")}
+    </details>` : ""}`;
   box.hidden = false;
+  tickGhati();
+}
+// Live ghati · vighati clock: a day (sunrise to sunrise) is 60 ghati; one ghati is 60 vighati.
+let ghatiTimer = null;
+function tickGhati() {
+  clearInterval(ghatiTimer);
+  const el = $("#ghati-clock"); if (!el) return;
+  const sr = +el.dataset.sr, nsr = +el.dataset.nsr;
+  const draw = () => { const now = Date.now(); if (now < sr || now > nsr) { el.textContent = "—"; return; }
+    const g = (now - sr) / (nsr - sr) * 60, gi = Math.floor(g), v = Math.floor((g - gi) * 60);
+    el.textContent = `${gi} : ${String(v).padStart(2, "0")}`; };
+  draw(); ghatiTimer = setInterval(draw, 4000);
 }
 let transitKey = null;
 async function loadTransits(dt) {
@@ -423,6 +453,26 @@ $("#city").addEventListener("change", () => { loadToday(); loadMonth(); });
 $("#today-date").addEventListener("change", loadToday);
 
 // ---------- Month calendar ----------
+// Coloured symbols for festival and vratham days.
+const FICON = [
+  [/^pournami$/, "🌕", "#f6d55c"], [/^amavasai$/, "🌑", "#34495e"], [/sashti|karthigai$|krithigai|thaipusam|uthiram|visakam/, "🦚", "#e67e22"],
+  [/ekadasi|vaikunta/, "🐚", "#3498db"], [/pradosham|sivaratri|shivaratri/, "🔱", "#8e44ad"], [/sankatahara|vinayaka|ganesh/, "🐘", "#27ae60"],
+  [/deepavali|deepam|diwali|naraka/, "🪔", "#e74c3c"], [/pongal|sankranti|makar/, "🌾", "#d35400"], [/new_year|ugadi|vishu|gudi/, "🎉", "#16a085"],
+  [/navaratri|dasara|durga|vijaya/, "🪷", "#c0392b"], [/rama|krishna|janmashtami|onam|holi/, "🙏", "#2980b9"], [/kari_naal/, "⚫", "#7f8c8d"],
+  [/vasthu/, "🏠", "#16a085"], [/republic|independence|gandhi|ambedkar|may_day/, "🇮🇳", "#ecf0f1"], [/christmas|easter|good_friday/, "✝️", "#ecf0f1"],
+  [/ramzan|bakrid|muharram|milad/, "🌙", "#ecf0f1"], [/.*/, "✨", "#f39c12"],
+];
+const ficon = (k) => FICON.find(([re]) => re.test(k));
+const LEGEND = {
+  ta: ["பௌர்ணமி", "அமாவாசை", "முருகன் (சஷ்டி, கிருத்திகை)", "ஏகாதசி", "சிவன் (பிரதோஷம், சிவராத்திரி)", "விநாயகர் (சங்கடஹர)", "தீபம்", "பொங்கல்", "புத்தாண்டு", "நவராத்திரி", "பிற பண்டிகை", "கரி நாள்", "வாஸ்து நாள்", "தேசிய விடுமுறை", "கிறிஸ்தவ", "இஸ்லாமிய"],
+  en: ["Pournami", "Amavasai", "Murugan (Sashti, Krithigai)", "Ekadasi", "Shiva (Pradosham, Sivaratri)", "Ganesha (Sankatahara)", "Deepam", "Pongal / Sankranti", "New year", "Navaratri", "Other festival", "Kari naal", "Vasthu naal", "National holiday", "Christian", "Islamic"],
+  te: ["పౌర్ణమి", "అమావాస్య", "సుబ్రహ్మణ్య (షష్ఠి)", "ఏకాదశి", "శివుడు (ప్రదోషం, శివరాత్రి)", "వినాయకుడు (సంకష్టి)", "దీపం", "సంక్రాంతి", "ఉగాది / కొత్త సంవత్సరం", "నవరాత్రి", "ఇతర పండుగ", "కరి నాళ్", "వాస్తు", "జాతీయ సెలవు", "క్రైస్తవ", "ఇస్లామిక్"],
+  kn: ["ಹುಣ್ಣಿಮೆ", "ಅಮಾವಾಸ್ಯೆ", "ಸುಬ್ರಹ್ಮಣ್ಯ (ಷಷ್ಠಿ)", "ಏಕಾದಶಿ", "ಶಿವ (ಪ್ರದೋಷ, ಶಿವರಾತ್ರಿ)", "ಗಣೇಶ (ಸಂಕಷ್ಟಿ)", "ದೀಪ", "ಸಂಕ್ರಾಂತಿ", "ಯುಗಾದಿ / ಹೊಸ ವರ್ಷ", "ನವರಾತ್ರಿ", "ಇತರ ಹಬ್ಬ", "ಕರಿ ನಾಳ್", "ವಾಸ್ತು", "ರಾಷ್ಟ್ರೀಯ ರಜೆ", "ಕ್ರೈಸ್ತ", "ಇಸ್ಲಾಮಿಕ್"],
+  ml: ["പൗർണ്ണമി", "അമാവാസി", "സുബ്രഹ്മണ്യൻ (ഷഷ്ഠി)", "ഏകാദശി", "ശിവൻ (പ്രദോഷം, ശിവരാത്രി)", "ഗണപതി (സങ്കഷ്ടി)", "ദീപം", "സംക്രാന്തി", "വിഷു / പുതുവർഷം", "നവരാത്രി", "മറ്റ് ഉത്സവം", "കരി നാൾ", "വാസ്തു", "ദേശീയ അവധി", "ക്രിസ്ത്യൻ", "ഇസ്ലാമിക്"],
+  hi: ["पूर्णिमा", "अमावस्या", "स्कंद (षष्ठी)", "एकादशी", "शिव (प्रदोष, शिवरात्रि)", "गणेश (संकष्टी)", "दीप", "संक्रांति", "नव वर्ष", "नवरात्रि", "अन्य पर्व", "करि नाल", "वास्तु", "राष्ट्रीय अवकाश", "ईसाई", "इस्लामी"],
+};
+const LEGEND_IDX = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const iconsHtml = (keys = [], cls = "ficons") => keys.length ? `<span class="${cls}">${[...new Set(keys.map((k) => ficon(k)))].map(([, e, c]) => `<i style="background:${c}">${e}</i>`).join("")}</span>` : "";
 async function loadMonth() {
   if (!cities.length) await fillCities();
   const y = monthCursor.getFullYear(), m = monthCursor.getMonth() + 1;
@@ -438,9 +488,13 @@ async function loadMonth() {
       <span class="n">${Number(d.date.slice(8))}</span><span class="td"><span class="tm">${esc(d.tamil_month)} </span>${esc(d.tamil_day)}</span>
       <div class="ti">${esc(d.tithi)}</div><div class="nk">${esc(d.nakshatra)}</div>
       <div class="rk">${t("rahu")}: ${esc(d.rahu_kalam)}</div>
-      ${d.festivals.map((f) => `<div class="f">${esc(f)}</div>`).join("")}
+      ${d.festivals.map((f, k) => `<div class="f">${d.fkeys?.[k] ? ficon(d.fkeys[k])[1] + " " : ""}${esc(f)}</div>`).join("")}${iconsHtml(d.fkeys)}
     </div>`).join("");
   grid.innerHTML = html;
+  const shown = new Set(data.days.flatMap((d) => (d.fkeys || []).map((k) => ficon(k))));
+  const LG = LEGEND[lang] || LEGEND.en;
+  $("#cal-legend").innerHTML = LEGEND_IDX.map((fi, li) => [FICON[fi], LG[Math.min(li, 15) === 15 && fi === 16 ? 10 : li]]).filter(([f]) => shown.has(f))
+    .map(([[, e, c], label]) => `<span><i style="background:${c}">${e}</i>${esc(label)}</span>`).join("");
   $("#month-year").textContent = [...new Set(data.days.map((d) => d.year).filter(Boolean))].join(" / ");
   const detail = $("#day-detail");
   const show = (i) => {
@@ -450,7 +504,7 @@ async function loadMonth() {
     detail.innerHTML = `<b>${esc(d.date)} · ${esc(d.weekday)}</b> <span class="muted">${esc(d.tamil_month)} ${esc(d.tamil_day)}</span>
       <div>${t("tithi")}: ${esc(d.tithi)} · ${t("nakshatra")}: ${esc(d.nakshatra)}</div>
       <div>${t("rahu")}: ${esc(d.rahu_kalam)}</div>
-      ${d.festivals.length ? `<div class="f">${d.festivals.map(esc).join(" · ")}</div>` : ""}`;
+      ${d.festivals.length ? `<div class="f">${d.festivals.map((f, k) => `${d.fkeys?.[k] ? ficon(d.fkeys[k])[1] + " " : ""}${esc(f)}`).join(" · ")}</div>` : ""}`;
     detail.hidden = false;
   };
   grid.onclick = (ev) => { const c = ev.target.closest(".day[data-i]"); if (c) show(+c.dataset.i); };
