@@ -417,11 +417,13 @@ function daily(day, tz, lat, lon, withTamil = true) {
 }
 function festivalsFor(p, region = "tamil", lunar = null) {
   const k = [], t = p.tithi, m = p.tamil_month, d = p.tamil_day;
-  if (t === 14) k.push("pournami");
-  if (t === 29) k.push("amavasai");
-  if (t === 10 || t === 25) k.push("ekadasi");
+  // When one tithi holds at two sunrises, mark only the first day.
+  const once = (x) => t === x && !(p.prev && p.prev.tithi === x);
+  if (once(14)) k.push("pournami");
+  if (once(29)) k.push("amavasai");
+  if (once(10) || once(25)) k.push("ekadasi");
   if (region === "tamil") {
-    if (t === 5) k.push("sashti");
+    if (once(5)) k.push("sashti");
     if (m === 0 && d === 1) k.push("tamil_new_year");
     if (m === 9 && d === 1) k.push("thai_pongal");
     if (m === 3 && d === 18) k.push("aadi_perukku");
@@ -527,14 +529,14 @@ function hijri(day) { // tabular Islamic calendar from a civil date
 function holidays(day, lang) {
   const H = T.regional.holiday[lang] || T.regional.holiday.en, k = [], md = `${day.m}-${day.d}`;
   const fixed = { "1-1": "new_year", "1-26": "republic", "4-14": "ambedkar", "5-1": "may_day", "8-15": "independence", "10-2": "gandhi", "12-25": "christmas" };
-  if (fixed[md]) k.push(H[fixed[md]]);
+  if (fixed[md]) k.push([fixed[md], H[fixed[md]]]);
   const e = easter(day.y), es = Date.UTC(e.y, e.m - 1, e.d), cur = Date.UTC(day.y, day.m - 1, day.d);
-  if (cur === es - 2 * DAY_MS) k.push(H.good_friday);
-  if (cur === es) k.push(H.easter);
+  if (cur === es - 2 * DAY_MS) k.push(["good_friday", H.good_friday]);
+  if (cur === es) k.push(["easter", H.easter]);
   // In India the new crescent is usually seen a day after the tabular date, so shift by one day.
   const h = hijri(addDays(day.y, day.m, day.d, -1)), hk = { "10-1": "ramzan", "12-10": "bakrid", "1-10": "muharram", "3-12": "milad" }[`${h.m}-${h.d}`];
-  if (hk) k.push(H[hk] + H.approx);
-  return k;
+  if (hk) k.push([hk, H[hk] + H.approx]);
+  return k;   // [key, name] pairs
 }
 
 function yearLabel(p, lang, region, lunar) {
@@ -552,6 +554,32 @@ function yearLabel(p, lang, region, lunar) {
 }
 
 // Gowri panchangam, nalla neram and horai for one day (only for the single-day view).
+const EXTRA_TX = {
+  ta: { chog: { udveg: "உத்வேகம்", char: "சரம்", labh: "லாபம்", amrit: "அமிர்தம்", kaal: "காலம்", shubh: "சுபம்", rog: "ரோகம்" },
+        guru_pushya: "குரு புஷ்ய யோகம்", ravi_pushya: "ரவி புஷ்ய யோகம்", amrita_siddhi: "அமிர்த சித்த யோகம்", uttarayana: "உத்தராயணம்", dakshinayana: "தட்சிணாயனம்",
+        label: { chog: "சௌகடியா", special: "சிறப்பு நேரங்கள்", brahma: "பிரம்ம முகூர்த்தம்", abhijit: "அபிஜித் முகூர்த்தம்", moonrise: "சந்திர உதயம்", moonset: "சந்திர அஸ்தமனம்",
+          ayana: "அயனம்", panchak: "பஞ்சகம் (புதிய வேலை தவிர்க்கவும்)", yogas: "சிறப்பு யோகம்", ghati: "நாழிகை (சூரிய உதயம் முதல்)" } },
+  en: { chog: { udveg: "Udveg", char: "Char", labh: "Labh", amrit: "Amrit", kaal: "Kaal", shubh: "Shubh", rog: "Rog" },
+        guru_pushya: "Guru Pushya yoga", ravi_pushya: "Ravi Pushya yoga", amrita_siddhi: "Amrita Siddhi yoga", uttarayana: "Uttarayana", dakshinayana: "Dakshinayana",
+        label: { chog: "Choghadiya", special: "Special times", brahma: "Brahma muhurta", abhijit: "Abhijit muhurta", moonrise: "Moonrise", moonset: "Moonset",
+          ayana: "Ayana", panchak: "Panchak (avoid new work)", yogas: "Special yoga", ghati: "Ghati since sunrise" } },
+  te: { chog: { udveg: "ఉద్వేగ", char: "చర", labh: "లాభ", amrit: "అమృత", kaal: "కాల", shubh: "శుభ", rog: "రోగ" },
+        guru_pushya: "గురు పుష్య యోగం", ravi_pushya: "రవి పుష్య యోగం", amrita_siddhi: "అమృత సిద్ధి యోగం", uttarayana: "ఉత్తరాయణం", dakshinayana: "దక్షిణాయనం",
+        label: { chog: "చౌఘడియా", special: "ప్రత్యేక సమయాలు", brahma: "బ్రహ్మ ముహూర్తం", abhijit: "అభిజిత్ ముహూర్తం", moonrise: "చంద్రోదయం", moonset: "చంద్రాస్తమయం",
+          ayana: "అయనం", panchak: "పంచకం (కొత్త పనులు వద్దు)", yogas: "ప్రత్యేక యోగం", ghati: "ఘడియలు (సూర్యోదయం నుండి)" } },
+  kn: { chog: { udveg: "ಉದ್ವೇಗ", char: "ಚರ", labh: "ಲಾಭ", amrit: "ಅಮೃತ", kaal: "ಕಾಲ", shubh: "ಶುಭ", rog: "ರೋಗ" },
+        guru_pushya: "ಗುರು ಪುಷ್ಯ ಯೋಗ", ravi_pushya: "ರವಿ ಪುಷ್ಯ ಯೋಗ", amrita_siddhi: "ಅಮೃತ ಸಿದ್ಧಿ ಯೋಗ", uttarayana: "ಉತ್ತರಾಯಣ", dakshinayana: "ದಕ್ಷಿಣಾಯನ",
+        label: { chog: "ಚೌಘಡಿಯಾ", special: "ವಿಶೇಷ ಸಮಯಗಳು", brahma: "ಬ್ರಹ್ಮ ಮುಹೂರ್ತ", abhijit: "ಅಭಿಜಿತ್ ಮುಹೂರ್ತ", moonrise: "ಚಂದ್ರೋದಯ", moonset: "ಚಂದ್ರಾಸ್ತ",
+          ayana: "ಅಯನ", panchak: "ಪಂಚಕ (ಹೊಸ ಕೆಲಸ ಬೇಡ)", yogas: "ವಿಶೇಷ ಯೋಗ", ghati: "ಘಳಿಗೆ (ಸೂರ್ಯೋದಯದಿಂದ)" } },
+  ml: { chog: { udveg: "ഉദ്വേഗം", char: "ചരം", labh: "ലാഭം", amrit: "അമൃതം", kaal: "കാലം", shubh: "ശുഭം", rog: "രോഗം" },
+        guru_pushya: "ഗുരു പുഷ്യ യോഗം", ravi_pushya: "രവി പുഷ്യ യോഗം", amrita_siddhi: "അമൃത സിദ്ധി യോഗം", uttarayana: "ഉത്തരായണം", dakshinayana: "ദക്ഷിണായനം",
+        label: { chog: "ചൗഘഡിയ", special: "പ്രത്യേക സമയങ്ങൾ", brahma: "ബ്രഹ്മ മുഹൂർത്തം", abhijit: "അഭിജിത് മുഹൂർത്തം", moonrise: "ചന്ദ്രോദയം", moonset: "ചന്ദ്രാസ്തമയം",
+          ayana: "അയനം", panchak: "പഞ്ചകം (പുതിയ ജോലി ഒഴിവാക്കുക)", yogas: "പ്രത്യേക യോഗം", ghati: "നാഴിക (സൂര്യോദയം മുതൽ)" } },
+  hi: { chog: { udveg: "उद्वेग", char: "चर", labh: "लाभ", amrit: "अमृत", kaal: "काल", shubh: "शुभ", rog: "रोग" },
+        guru_pushya: "गुरु पुष्य योग", ravi_pushya: "रवि पुष्य योग", amrita_siddhi: "अमृत सिद्धि योग", uttarayana: "उत्तरायण", dakshinayana: "दक्षिणायन",
+        label: { chog: "चौघड़िया", special: "विशेष समय", brahma: "ब्रह्म मुहूर्त", abhijit: "अभिजित मुहूर्त", moonrise: "चंद्रोदय", moonset: "चंद्रास्त",
+          ayana: "अयन", panchak: "पंचक (नया काम टालें)", yogas: "विशेष योग", ghati: "घटी (सूर्योदय से)" } },
+};
 function dayExtras(p, lang, tz) {
   const R = T.regional, L = R.label[lang], wd = p.weekday;
   const { sunrise_jd: sr, sunset_jd: ss, next_sunrise_jd: nsr } = p;
@@ -574,9 +602,34 @@ function dayExtras(p, lang, tz) {
     return { name: N("PLANET", lang)[lord], start: fmt(a), end: fmt(b), good: R.horai_good.includes(lord),
              use: R.horai_use[lang][lord], night: i >= 12, from_ms: msFromJd(a), to_ms: msFromJd(b) }; });
   const clean = (arr) => arr.map(({ s, e, ...r }) => r);
-  return { labels: { gowri: L.gowri, day: L.day, night: L.night, nalla: L.nalla, horai: L.horai, good: L.good },
+  // Choghadiya (North and West India): 8 day and 8 night parts, starting from the weekday's lord.
+  const X2 = EXTRA_TX[lang] || EXTRA_TX.en;
+  const CD = ["udveg", "char", "labh", "amrit", "kaal", "shubh", "rog"], CN = ["shubh", "amrit", "char", "rog", "kaal", "labh", "udveg"];
+  // wd counts from Monday (0) to Sunday (6), as in the Gowri tables.
+  const dStart = ["amrit", "rog", "labh", "shubh", "char", "kaal", "udveg"][wd], nStart = ["char", "kaal", "udveg", "amrit", "rog", "labh", "shubh"][wd];
+  const chog = (seq, st, spans) => spans.map(([a, b], i) => { const k = seq[(seq.indexOf(st) + i) % 7];
+    return { name: X2.chog[k], start: fmt(a), end: fmt(b), good: ["amrit", "shubh", "labh"].includes(k), mid: k === "char", from_ms: msFromJd(a), to_ms: msFromJd(b) }; });
+  const choghadiya = { day: chog(CD, dStart, parts(sr, ss, 8)), night: chog(CN, nStart, parts(ss, nsr, 8)) };
+  // Moonrise and moonset within this day (from about midnight before sunrise).
+  const moonEv = (flag) => { const r = swe.rise_trans(sr - 0.25, swe.SE_MOON, "", swe.SEFLG_MOSEPH, flag, [p.lon, p.lat, 0], 0, 0);
+    return r && r[0] < sr + 0.75 ? fmt(r[0]) : "—"; };
+  const mu = (ss - sr) / 15;
+  const moonNow = moonLon(sr), nkNow = Math.floor(moonNow / NAK_SPAN);
+  const yogas = [];
+  if (nkNow === 7 && wd === 3) yogas.push(X2.guru_pushya);
+  if (nkNow === 7 && wd === 6) yogas.push(X2.ravi_pushya);
+  if ([4, 0, 16, 7, 26, 3, 12][wd] === nkNow) yogas.push(X2.amrita_siddhi);
+  const sunSid = sidereal(sr, "sun")[0];
+  const special = {
+    brahma: `${fmt(sr - 96 / 1440)} – ${fmt(sr - 48 / 1440)}`,
+    abhijit: wd === 2 ? "—" : `${fmt(sr + 7 * mu)} – ${fmt(sr + 8 * mu)}`,
+    moonrise: moonEv(swe.SE_CALC_RISE), moonset: moonEv(swe.SE_CALC_SET),
+    ayana: sunSid >= 270 || sunSid < 90 ? X2.uttarayana : X2.dakshinayana,
+    panchak: moonNow >= 300, yogas, sunrise_ms: msFromJd(sr), next_sunrise_ms: msFromJd(nsr),
+  };
+  return { labels: { gowri: L.gowri, day: L.day, night: L.night, nalla: L.nalla, horai: L.horai, good: L.good, ...X2.label },
            gowri: { day: clean(day), night: clean(night) },
-           nalla_neram: merged.map(([a, b]) => `${fmt(a)} – ${fmt(b)}`), horai };
+           nalla_neram: merged.map(([a, b]) => `${fmt(a)} – ${fmt(b)}`), horai, choghadiya, special };
 }
 
 // Sign changes of the slow planets around a date (Thirukanitham, Lahiri).
@@ -618,9 +671,12 @@ function panchangJson(p, lang, tz) {
   };
   const region = REGION[lang] || "tamil";
   const lunar = region === "amanta" || region === "purnimanta" || region === "kerala" ? lunarMonth(p.sunrise_jd) : null;
-  out.festivals = festivalsFor(p, region, lunar).map((k) => (T.regional.festival[lang] || {})[k] ?? (T.regional.festival_extra[lang] || {})[k] ?? T.festival[lang][k]);
+  const fk = festivalsFor(p, region, lunar);
+  out.festivals = fk.map((k) => (T.regional.festival[lang] || {})[k] ?? (T.regional.festival_extra[lang] || {})[k] ?? T.festival[lang][k]);
   out.year = yearLabel(p, lang, region, lunar);
-  out.festivals.push(...holidays(p.date, lang));
+  const hol = holidays(p.date, lang);
+  out.festivals.push(...hol.map((h) => h[1]));
+  out.fkeys = [...fk, ...hol.map((h) => h[0])];   // keys for the calendar symbols
   if (p.tamil_month !== undefined) {
     if (region === "tamil") {
       out.tamil_month = N("TAMIL_MONTH", lang)[p.tamil_month];
@@ -718,6 +774,49 @@ function starRasi(p) {
   const c = computeChart(parseWall(p.date, p.time), tz, +p.lat, +p.lon);
   return [c.nakshatra, c.moonRasi];
 }
+// Ashtakoota (36 guna) matching used in North India, with the standard tables (astrologer to confirm).
+const AK_NAMES = {
+  ta: ["வர்ணம்", "வசியம்", "தாரை", "யோனி", "கிரக மைத்ரம்", "கணம்", "பகூட் (ராசி)", "நாடி"], en: ["Varna", "Vashya", "Tara", "Yoni", "Graha Maitri", "Gana", "Bhakoot", "Nadi"],
+  te: ["వర్ణం", "వశ్యం", "తార", "యోని", "గ్రహ మైత్రి", "గణం", "భకూట్", "నాడి"], kn: ["ವರ್ಣ", "ವಶ್ಯ", "ತಾರಾ", "ಯೋನಿ", "ಗ್ರಹ ಮೈತ್ರಿ", "ಗಣ", "ಭಕೂಟ", "ನಾಡಿ"],
+  ml: ["വർണ്ണം", "വശ്യം", "താര", "യോനി", "ഗ്രഹമൈത്രി", "ഗണം", "ഭകൂടം", "നാഡി"], hi: ["वर्ण", "वश्य", "तारा", "योनि", "ग्रह मैत्री", "गण", "भकूट", "नाड़ी"] };
+const AK_TITLE = { ta: "அஷ்டகூட பொருத்தம் (36 குணம்)", en: "Ashtakoota matching (36 gunas)", te: "అష్టకూట మేళనం (36 గుణాలు)", kn: "ಅಷ್ಟಕೂಟ ಹೊಂದಾಣಿಕೆ (36 ಗುಣ)",
+  ml: "അഷ്ടകൂട പൊരുത്തം (36 ഗുണം)", hi: "अष्टकूट मिलान (36 गुण)" };
+const AK_VERDICT = { ta: ["குறைவு (18-க்குக் கீழ்)", "ஏற்கத்தக்கது", "நல்லது", "மிக நல்லது"], en: ["Low (below 18)", "Acceptable", "Good", "Very good"],
+  te: ["తక్కువ (18 కంటే తక్కువ)", "ఆమోదయోగ్యం", "మంచిది", "చాలా మంచిది"], kn: ["ಕಡಿಮೆ (18 ಕ್ಕಿಂತ ಕಡಿಮೆ)", "ಸ್ವೀಕಾರಾರ್ಹ", "ಒಳ್ಳೆಯದು", "ಬಹಳ ಒಳ್ಳೆಯದು"],
+  ml: ["കുറവ് (18-ൽ താഴെ)", "സ്വീകാര്യം", "നല്ലത്", "വളരെ നല്ലത്"], hi: ["कम (18 से कम)", "स्वीकार्य", "अच्छा", "बहुत अच्छा"] };
+function ashtakoota(gs, gr, bs, br, lang) {
+  const varna = [3, 2, 1, 4, 3, 2, 1, 4, 3, 2, 1, 4];
+  const vashyaOf = [[4, 7], [3, 6], [5], [7, 8], [6], [11, 2], [9, 5], [3], [11], [0, 10], [0], [9]];
+  const tara = (a, b) => [3, 5, 7].includes(((b - a + 27) % 27 + 1) % 9) ? 0 : 1.5;
+  const yoniOf = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1];
+  const enemyY = [[0, 8], [1, 13], [2, 11], [3, 12], [4, 10], [5, 6], [7, 9]];
+  const lord = ["mars", "venus", "mercury", "moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "saturn", "jupiter"];
+  const REL = { sun: { f: ["moon", "mars", "jupiter"], e: ["venus", "saturn"] }, moon: { f: ["sun", "mercury"], e: [] },
+    mars: { f: ["sun", "moon", "jupiter"], e: ["mercury"] }, mercury: { f: ["sun", "venus"], e: ["moon"] },
+    jupiter: { f: ["sun", "moon", "mars"], e: ["mercury", "venus"] }, venus: { f: ["mercury", "saturn"], e: ["sun", "moon"] },
+    saturn: { f: ["mercury", "venus"], e: ["sun", "moon", "mars"] } };
+  const rel = (a, b) => (a === b ? "f" : REL[a].f.includes(b) ? "f" : REL[a].e.includes(b) ? "e" : "n");
+  const gana = (n) => ([0, 4, 6, 7, 12, 14, 16, 21, 26].includes(n) ? 0 : [1, 3, 5, 10, 11, 19, 20, 24, 25].includes(n) ? 1 : 2);
+  const nadi = (n) => [0, 1, 2, 2, 1, 0][n % 6];
+  const v = varna[br] >= varna[gr] ? 1 : 0;
+  const vb = vashyaOf[gr].includes(br), vg = vashyaOf[br].includes(gr);
+  const vs = gr === br || (vb && vg) ? 2 : vb || vg ? 1 : 0;
+  const ts = tara(gs, bs) + tara(bs, gs);
+  const yg = yoniOf[gs], yb = yoniOf[bs];
+  const ys = yg === yb ? 4 : enemyY.some(([a, b]) => (a === yg && b === yb) || (a === yb && b === yg)) ? 0 : 2;
+  const r1 = rel(lord[gr], lord[br]), r2 = rel(lord[br], lord[gr]), pair = [r1, r2].sort().join("");
+  const gm = lord[gr] === lord[br] ? 5 : { ff: 5, fn: 4, nn: 3, ef: 1, en: 0.5, ee: 0 }[pair];
+  const GT = [[6, 5, 1], [6, 6, 0], [1, 0, 6]];   // [girl gana][boy gana]: deva, manushya, rakshasa
+  const gs6 = GT[gana(gs)][gana(bs)];
+  const d = (br - gr + 12) % 12 + 1;
+  const bk = [2, 12, 5, 9, 6, 8].includes(d) ? 0 : 7;
+  const nd = nadi(gs) === nadi(bs) ? 0 : 8;
+  const scores = [v, vs, ts, ys, gm, gs6, bk, nd], max = [1, 2, 3, 4, 5, 6, 7, 8];
+  const total = scores.reduce((a, b) => a + b, 0);
+  const names = AK_NAMES[lang] || AK_NAMES.en;
+  return { title: AK_TITLE[lang] || AK_TITLE.en, items: names.map((n, i) => ({ name: n, score: scores[i], max: max[i] })), total, out_of: 36,
+           verdict: (AK_VERDICT[lang] || AK_VERDICT.en)[total < 18 ? 0 : total < 25 ? 1 : total < 32 ? 2 : 3], ok: total >= 18 };
+}
 export function porutham(inp) {
   const lang = langOrDefault(inp.lang || "ta"), P = T.porutham;
   const [gs, gr] = starRasi(inp.girl);
@@ -730,6 +829,7 @@ export function porutham(inp) {
     items: P.order.map((k) => ({ key: k, name: P.names[lang][k], score: m.scores[k],
                                  result: P.result[lang][String(m.scores[k])], critical: P.critical.includes(k) })),
     matched: m.matched, total: 10, verdict: P.verdict[lang][m.verdict], verdict_key: m.verdict,
+    ashtakoota: ashtakoota(gs, gr, bs, br, lang),
     disclaimer: T.disclaimer[lang],
   };
 }
