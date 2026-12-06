@@ -15,6 +15,7 @@
     ["ayyappa", ["ஐயப்பன்", "Ayyappan", "అయ్యప్ప", "ಅಯ್ಯಪ್ಪ", "അയ്യപ്പൻ", "अय्यप्पा"], 6],
     ["surya", ["சூரிய பகவான்", "Surya", "సూర్యుడు", "ಸೂರ್ಯ", "സൂര്യൻ", "सूर्य"], 0],
     ["chandra", ["சந்திர பகவான்", "Chandra", "చంద్రుడు", "ಚಂದ್ರ", "ചന്ദ്രൻ", "चंद्र"], 1],
+    ["navagraha", ["நவக்கிரகங்கள்", "Navagraha", "నవగ్రహాలు", "ನವಗ್ರಹಗಳು", "നവഗ്രഹങ്ങൾ", "नवग्रह"], 6],
     ["bhairava", ["கால பைரவர்", "Kala Bhairava", "కాలభైరవుడు", "ಕಾಲಭೈರವ", "കാലഭൈരവൻ", "काल भैरव"], 0],
     ["guru", ["குரு", "Guru", "గురువు", "ಗುರು", "ഗുരു", "गुरु"], 4],
     ["common", ["பொது மந்திரங்கள்", "Universal mantras", "సాధారణ మంత్రాలు", "ಸಾಮಾನ್ಯ ಮಂತ್ರಗಳು", "പൊതു മന്ത്രങ്ങൾ", "सामान्य मंत्र"], -1],
@@ -51,18 +52,19 @@
       ["g", "ॐ क्षीरपुत्राय विद्महे । अमृततत्त्वाय धीमहि । तन्नश्चन्द्रः प्रचोदयात् ॥", "Om Kshiraputraya Vidmahe, Amritatattvaya Dhimahi, Tannashchandrah Prachodayat"]],
     bhairava: [["m", "ॐ कालभैरवाय नमः", "Om Kalabhairavaya Namaha"],
       ["g", "ॐ कालकालाय विद्महे । कालातीताय धीमहि । तन्नो भैरवः प्रचोदयात् ॥", "Om Kalakalaya Vidmahe, Kalatitaya Dhimahi, Tanno Bhairavah Prachodayat"]],
+    navagraha: [["s", "आरोग्यं प्रददातु नो दिनकरः चन्द्रो यशो निर्मलं\nभूतिं भूमिसुतः सुधांशुतनयः प्रज्ञां गुरुर्गौरवम् ।\nकाव्यः कोमलवाग्विलासमतुलं मन्दो मुदं सर्वदा\nराहुर्बाहुबलं विरोधशमनं केतुः कुलस्योन्नतिम् ॥", "Arogyam Pradadatu No Dinakarah Chandro Yasho Nirmalam\nBhutim Bhumisutah Sudhamshutanayah Prajnam Gururgauravam,\nKavyah Komalavagvilasamatulam Mando Mudam Sarvada\nRahurbahubalam Virodhashamanam Ketuh Kulasyonnatim"]],
     guru: [["s", "गुरुर्ब्रह्मा गुरुर्विष्णुः गुरुर्देवो महेश्वरः ।\nगुरुः साक्षात् परब्रह्म तस्मै श्रीगुरवे नमः ॥", "Gururbrahma Gururvishnuh Gururdevo Maheshvarah,\nGuruh Sakshat Parabrahma Tasmai Shrigurave Namah"]],
     common: [["g", "ॐ भूर्भुवः स्वः ।\nतत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि ।\nधियो यो नः प्रचोदयात् ॥", "Om Bhur Bhuvah Svah,\nTat Savitur Varenyam Bhargo Devasya Dhimahi,\nDhiyo Yo Nah Prachodayat"],
       ["s", "सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः ।\nसर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत् ॥\nॐ शान्तिः शान्तिः शान्तिः ॥", "Sarve Bhavantu Sukhinah Sarve Santu Niramayah,\nSarve Bhadrani Pashyantu Ma Kashchid Duhkhabhag Bhavet,\nOm Shantih Shantih Shantih"],
       ["s", "असतो मा सद्गमय । तमसो मा ज्योतिर्गमय ।\nमृत्योर्मा अमृतं गमय ॥", "Asato Ma Sadgamaya, Tamaso Ma Jyotirgamaya,\nMrityorma Amritam Gamaya"]],
   };
   const TX = {
-    ta: { tab: "பக்தி", today: "இன்றைய தெய்வம்", m: "மூல மந்திரம்", g: "காயத்ரி மந்திரம்", s: "ஸ்லோகம்", count: "ஜப எண்ணிக்கையில் சொல்ல", copy: "நகலெடு", copied: "நகலெடுக்கப்பட்டது", all: "அனைத்து தெய்வங்கள்", note: "ஒலிப்பதிவுகள் மற்றும் நீண்ட ஸ்தோத்திரங்கள் (விஷ்ணு சகஸ்ரநாமம் போன்றவை) சரிபார்த்த பின் சேர்க்கப்படும்." },
-    en: { tab: "Bhakti", today: "Today's deity", m: "Moola mantra", g: "Gayatri mantra", s: "Sloka", count: "Chant with counter", copy: "Copy", copied: "Copied", all: "All deities", note: "Audio and long stotras (such as Vishnu Sahasranamam) will be added after proofreading." },
-    te: { tab: "భక్తి", today: "నేటి దైవం", m: "మూల మంత్రం", g: "గాయత్రీ మంత్రం", s: "శ్లోకం", count: "జప గణనతో చదవండి", copy: "కాపీ", copied: "కాపీ అయింది", all: "అన్ని దైవాలు", note: "ఆడియో మరియు పెద్ద స్తోత్రాలు సరిచూసిన తర్వాత జోడిస్తాం." },
-    kn: { tab: "ಭಕ್ತಿ", today: "ಇಂದಿನ ದೇವರು", m: "ಮೂಲ ಮಂತ್ರ", g: "ಗಾಯತ್ರಿ ಮಂತ್ರ", s: "ಶ್ಲೋಕ", count: "ಜಪ ಎಣಿಕೆಯೊಂದಿಗೆ ಹೇಳಿ", copy: "ನಕಲಿಸಿ", copied: "ನಕಲಿಸಲಾಗಿದೆ", all: "ಎಲ್ಲಾ ದೇವರುಗಳು", note: "ಧ್ವನಿ ಮತ್ತು ದೊಡ್ಡ ಸ್ತೋತ್ರಗಳನ್ನು ಪರಿಶೀಲಿಸಿದ ನಂತರ ಸೇರಿಸಲಾಗುವುದು." },
-    ml: { tab: "ഭക്തി", today: "ഇന്നത്തെ ദേവൻ", m: "മൂലമന്ത്രം", g: "ഗായത്രി മന്ത്രം", s: "ശ്ലോകം", count: "ജപ എണ്ണത്തോടെ ചൊല്ലുക", copy: "പകർത്തുക", copied: "പകർത്തി", all: "എല്ലാ ദേവതകളും", note: "ശബ്ദരേഖകളും വലിയ സ്തോത്രങ്ങളും പരിശോധിച്ച ശേഷം ചേർക്കും." },
-    hi: { tab: "भक्ति", today: "आज के देवता", m: "मूल मंत्र", g: "गायत्री मंत्र", s: "श्लोक", count: "जप गणना के साथ जपें", copy: "कॉपी", copied: "कॉपी हुआ", all: "सभी देवता", note: "ऑडियो और लंबे स्तोत्र (जैसे विष्णु सहस्रनाम) जाँच के बाद जोड़े जाएँगे।" },
+    ta: { tab: "பக்தி", today: "இன்றைய தெய்வம்", m: "மூல மந்திரம்", g: "காயத்ரி மந்திரம்", s: "ஸ்லோகம்", count: "ஜப எண்ணிக்கையில் சொல்ல", copy: "நகலெடு", copied: "நகலெடுக்கப்பட்டது", all: "அனைத்து தெய்வங்கள்", note: "ஸ்தோத்திரங்கள் பொது மூலங்களிலிருந்து (StotraSamhita / sanskritdocuments.org) எடுக்கப்பட்டு தானாக தமிழ் எழுத்தில் மாற்றப்பட்டவை. தயவுசெய்து குருவிடம் சரிபார்த்துக் கொள்ளுங்கள்.", stotras: "ஸ்தோத்திரங்கள்", none: "இல்லை" },
+    en: { tab: "Bhakti", today: "Today's deity", m: "Moola mantra", g: "Gayatri mantra", s: "Sloka", count: "Chant with counter", copy: "Copy", copied: "Copied", all: "All deities", note: "Stotras come from public sources (StotraSamhita / sanskritdocuments.org) and are converted to each script automatically. Please verify with your guru or priest.", stotras: "Stotras", none: "None yet" },
+    te: { tab: "భక్తి", today: "నేటి దైవం", m: "మూల మంత్రం", g: "గాయత్రీ మంత్రం", s: "శ్లోకం", count: "జప గణనతో చదవండి", copy: "కాపీ", copied: "కాపీ అయింది", all: "అన్ని దైవాలు", note: "స్తోత్రాలు బహిరంగ మూలాల (StotraSamhita / sanskritdocuments.org) నుండి తీసుకుని స్వయంచాలకంగా తెలుగు లిపిలోకి మార్చబడ్డాయి. దయచేసి గురువుతో సరిచూసుకోండి.", stotras: "స్తోత్రాలు", none: "ఇంకా లేవు" },
+    kn: { tab: "ಭಕ್ತಿ", today: "ಇಂದಿನ ದೇವರು", m: "ಮೂಲ ಮಂತ್ರ", g: "ಗಾಯತ್ರಿ ಮಂತ್ರ", s: "ಶ್ಲೋಕ", count: "ಜಪ ಎಣಿಕೆಯೊಂದಿಗೆ ಹೇಳಿ", copy: "ನಕಲಿಸಿ", copied: "ನಕಲಿಸಲಾಗಿದೆ", all: "ಎಲ್ಲಾ ದೇವರುಗಳು", note: "ಸ್ತೋತ್ರಗಳನ್ನು ಸಾರ್ವಜನಿಕ ಮೂಲಗಳಿಂದ (StotraSamhita / sanskritdocuments.org) ಪಡೆದು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕನ್ನಡ ಲಿಪಿಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಗುರುಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.", stotras: "ಸ್ತೋತ್ರಗಳು", none: "ಇನ್ನೂ ಇಲ್ಲ" },
+    ml: { tab: "ഭക്തി", today: "ഇന്നത്തെ ദേവൻ", m: "മൂലമന്ത്രം", g: "ഗായത്രി മന്ത്രം", s: "ശ്ലോകം", count: "ജപ എണ്ണത്തോടെ ചൊല്ലുക", copy: "പകർത്തുക", copied: "പകർത്തി", all: "എല്ലാ ദേവതകളും", note: "സ്തോത്രങ്ങൾ പൊതു സ്രോതസ്സുകളിൽ (StotraSamhita / sanskritdocuments.org) നിന്ന് എടുത്ത് സ്വയം മലയാള ലിപിയിലാക്കിയതാണ്. ദയവായി ഗുരുവിനോട് ഉറപ്പാക്കുക.", stotras: "സ്തോത്രങ്ങൾ", none: "ഇതുവരെ ഇല്ല" },
+    hi: { tab: "भक्ति", today: "आज के देवता", m: "मूल मंत्र", g: "गायत्री मंत्र", s: "श्लोक", count: "जप गणना के साथ जपें", copy: "कॉपी", copied: "कॉपी हुआ", all: "सभी देवता", note: "स्तोत्र सार्वजनिक स्रोतों (StotraSamhita / sanskritdocuments.org) से लिए गए हैं। कृपया अपने गुरु या पुजारी से जाँच लें।", stotras: "स्तोत्र", none: "अभी नहीं" },
   };
   for (const l of Object.keys(T)) T[l].tab_bhakti = (TX[l] || TX.en).tab;
   const LI = { ta: 0, en: 1, te: 2, kn: 3, ml: 4, hi: 5 };
@@ -75,16 +77,17 @@
     for (const ch of s) {
       const c = ch.codePointAt(0);
       if (ch === "ॐ") o += OM[l];
-      else if (c >= 0x0901 && c <= 0x094d) o += String.fromCodePoint(c + OFF[l]);
+      else if ((c >= 0x0901 && c <= 0x094d) || (c >= 0x0960 && c <= 0x096f) || c === 0x0950) o += String.fromCodePoint(c + OFF[l]);
+      else if (c === 0x093c) { /* nukta */ }
       else o += ch;
     }
     return o;
   }
   // Devanagari -> Tamil (with Grantha letters, the way Tamil prayer books print Sanskrit).
   const TC = { क: "க", ख: "க", ग: "க", घ: "க", ङ: "ங", च: "ச", छ: "ச", ज: "ஜ", झ: "ஜ", ञ: "ஞ", ट: "ட", ठ: "ட", ड: "ட", ढ: "ட", ण: "ண",
-    त: "த", थ: "த", द: "த", ध: "த", न: "ந", प: "ப", फ: "ப", ब: "ப", भ: "ப", म: "ம", य: "ய", र: "ர", ल: "ல", व: "வ", श: "ஶ", ष: "ஷ", स: "ஸ", ह: "ஹ" };
+    त: "த", थ: "த", ळ: "ள", ऴ: "ழ", "\u095d": "ட", "\u095c": "ட", "ढ़": "ட", "ड़": "ட", "क़": "க", "ज़": "ஜ", "फ़": "ப", ऱ: "ற", ऩ: "ன", द: "த", ध: "த", न: "ந", प: "ப", फ: "ப", ब: "ப", भ: "ப", म: "ம", य: "ய", र: "ர", ल: "ல", व: "வ", श: "ஶ", ष: "ஷ", स: "ஸ", ह: "ஹ" };
   const TV = { अ: "அ", आ: "ஆ", इ: "இ", ई: "ஈ", उ: "உ", ऊ: "ஊ", ऋ: "ரு", ए: "ஏ", ऐ: "ஐ", ओ: "ஓ", औ: "ஔ" };
-  const TM = { "ा": "ா", "ि": "ி", "ी": "ீ", "ु": "ு", "ू": "ூ", "ृ": "்ரு", "े": "ே", "ै": "ை", "ो": "ோ", "ौ": "ௌ" };
+  const TM = { "ा": "ா", "ि": "ி", "ी": "ீ", "ु": "ு", "ू": "ூ", "ृ": "்ரு", "ॄ": "்ரூ", "ॢ": "்லு", "े": "ே", "ै": "ை", "ो": "ோ", "ौ": "ௌ" };
   function tamil(s) {
     const a = [...s]; let o = "";
     for (let i = 0; i < a.length; i++) {
@@ -103,14 +106,37 @@
       } else if (TV[ch]) o += TV[ch];
       else if (ch === "ं" || ch === "ँ") o += "ம்";
       else if (ch === "ः") o += TC[nx] ? ":" : "ஹ";
-      else if (ch === "ऽ") o += "";
+      else if (ch === "ऽ" || ch === "़") o += "";
+      else if (ch >= "०" && ch <= "९") o += String(ch.charCodeAt(0) - 0x0966);
       else o += ch;
     }
     return o.replace("ஶ்ரீ", "ஸ்ரீ");
   }
+  // Devanagari -> IAST for English readers of the long stotras.
+  const IC = { क: "k", ख: "kh", ग: "g", घ: "gh", ङ: "ṅ", च: "c", छ: "ch", ज: "j", झ: "jh", ञ: "ñ", ट: "ṭ", ठ: "ṭh", ड: "ḍ", ढ: "ḍh", ण: "ṇ",
+    त: "t", थ: "th", द: "d", ध: "dh", न: "n", प: "p", फ: "ph", ब: "b", भ: "bh", म: "m", य: "y", र: "r", ल: "l", ळ: "ḷ", "ढ़": "ṛh", "ड़": "ṛ", व: "v", श: "ś", ष: "ṣ", स: "s", ह: "h" };
+  const IV = { अ: "a", आ: "ā", इ: "i", ई: "ī", उ: "u", ऊ: "ū", ऋ: "ṛ", ॠ: "ṝ", ए: "e", ऐ: "ai", ओ: "o", औ: "au" };
+  const IM = { "ा": "ā", "ि": "i", "ी": "ī", "ु": "u", "ू": "ū", "ृ": "ṛ", "ॄ": "ṝ", "ॢ": "ḷ", "े": "e", "ै": "ai", "ो": "o", "ौ": "au" };
+  function iast(s) {
+    const a = [...s]; let o = "";
+    for (let i = 0; i < a.length; i++) {
+      const ch = a[i], nx = a[i + 1];
+      if (ch === "ॐ") o += "oṃ";
+      else if (IC[ch]) { o += IC[ch]; if (nx === "्") i++; else if (IM[nx]) { o += IM[nx]; i++; } else if (nx !== "़") o += "a"; }
+      else if (IV[ch]) o += IV[ch];
+      else if (ch === "ं") o += "ṃ"; else if (ch === "ँ") o += "m̐"; else if (ch === "ः") o += "ḥ";
+      else if (ch === "ऽ") o += "'"; else if (ch === "़") { /* nukta */ }
+      else if (ch >= "०" && ch <= "९") o += String(ch.charCodeAt(0) - 0x0966);
+      else o += ch;
+    }
+    return o;
+  }
+  const conv = (deva) => (lang === "en" ? iast(deva) : lang === "hi" ? deva : lang === "ta" ? tamil(deva).replace(/ஶ்ரீ/g, "ஸ்ரீ") : shift(deva, lang));
   const script = (deva, en) => (lang === "en" ? en : lang === "hi" ? deva : lang === "ta" ? tamil(deva).replace(/ஶ்ரீ/g, "ஸ்ரீ") : shift(deva, lang));
 
   const X = () => TX[lang] || TX.en;
+  let stP = null;
+  const loadStotras = () => (stP ||= fetch("data/stotras.json" + (document.querySelector('script[src^="bhakti-ui.js"]')?.src.split("?")[1] ? "?" + document.querySelector('script[src^="bhakti-ui.js"]').src.split("?")[1] : "")).then((r) => r.json()));
   const root = $("#bhakti");
   let pick = null;
   function render() {
@@ -126,7 +152,19 @@
         <p class="bh-text">${esc(script(dv, en)).replace(/\n/g, "<br>")}</p>
         ${lang !== "en" ? `<p class="muted small bh-en">${esc(en).replace(/\n/g, "<br>")}</p>` : ""}
         <button class="ghost sm" data-copy="${i}">${x.copy}</button> <button class="ghost sm" data-japa="1">📿 ${x.count}</button></div>`).join("")}
+      <h3 class="bh-title">${x.stotras}</h3><div id="bh-st" class="muted">…</div>
       <p class="muted small">${x.note}</p></div>`;
+    loadStotras().then((all) => {
+      const list = all[sel] || [], box = root.querySelector("#bh-st"); if (!box) return;
+      box.innerHTML = list.length ? list.map((st, i) => `<details class="stotra" data-i="${i}"><summary>${esc(conv(st.title))}</summary><div class="st-body"></div></details>`).join("") : x.none;
+      box.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => {
+        const body = d.querySelector(".st-body"); if (!d.open || body.dataset.done) return;
+        let n = 0;
+        body.innerHTML = list[+d.dataset.i].body.map((v) => typeof v === "string"
+          ? `<h4>${esc(conv(v))}</h4>` : `<p class="verse">${v.map((l) => esc(conv(l))).join("<br>")} <span class="vn">${++n}</span></p>`).join("");
+        body.dataset.done = 1;
+      }));
+    }).catch(() => { const b = root.querySelector("#bh-st"); if (b) b.textContent = ""; });
     root.querySelector("#bh-sel").onchange = (e) => { pick = e.target.value; render(); };
     root.onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -141,5 +179,5 @@
   document.querySelector('button[data-tab="bhakti"]').addEventListener("click", () => { if (rendered !== lang) { render(); rendered = lang; } });
   new MutationObserver(() => { if (root.classList.contains("on")) { render(); rendered = lang; } else rendered = null; })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  window.__bhaktiTamil = tamil;
+  globalThis.__bhaktiTamil = tamil;
 })();
