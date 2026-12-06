@@ -372,6 +372,7 @@ async function loadToday() {
   const p = await fetch(`/api/panchang?${cityParams()}${dt ? `&date=${dt}` : ""}`).then((r) => r.json());
   const item = (k, v, warn) => `<div class="${warn ? "warn" : ""}"><div class="k">${t(k)}</div><div class="v">${esc(v)}</div></div>`;
   card.innerHTML = `<h2>${esc(p.tamil_month)} ${p.tamil_day} · ${esc(p.weekday)} <small class="muted">(${esc(p.date)})</small></h2>
+    ${p.year ? `<p class="year-name">${esc(p.year)}</p>` : ""}
     <div class="pgrid">
       ${item("sunrise", p.sunrise)}${item("sunset", p.sunset)}
       ${item("paksha", p.paksha)}${item("tithi", untilText(p.tithi, p.tithi_end))}
@@ -380,7 +381,33 @@ async function loadToday() {
       ${item("rahu", p.rahu_kalam, true)}${item("yama", p.yamagandam, true)}${item("kuligai", p.kuligai, true)}
     </div>
     ${p.festivals.length ? `<div class="fest">${p.festivals.map(esc).join(" · ")}</div>` : ""}
-    <p class="muted">${t("nalla")}</p>`;
+    `;
+  renderExtras(p);
+  loadTransits(dt);
+}
+function renderExtras(p) {
+  const box = $("#today-extra");
+  if (!p.gowri) { box.hidden = true; return; }
+  const L = p.labels;
+  const rows = (list) => list.map((g) => `<tr class="${g.good ? "good" : "bad"}"><td>${esc(g.name)}</td><td>${esc(g.start)} – ${esc(g.end)}</td></tr>`).join("");
+  box.innerHTML = `<h3>${esc(L.nalla)}</h3><div class="nalla">${p.nalla_neram.map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+    <h3>${esc(L.gowri)}</h3>
+    <div class="gowri"><table><tr><th colspan="2">${esc(L.day)}</th></tr>${rows(p.gowri.day)}</table>
+      <table><tr><th colspan="2">${esc(L.night)}</th></tr>${rows(p.gowri.night)}</table></div>
+    <details class="horai"><summary>${esc(L.horai)}</summary>
+      <div class="horai-grid">${p.horai.map((h) => `<div class="${h.good ? "good" : ""}"><b>${esc(h.name)}</b><span>${esc(h.start)} – ${esc(h.end)}</span></div>`).join("")}</div></details>`;
+  box.hidden = false;
+}
+let transitKey = null;
+async function loadTransits(dt) {
+  const key = `${lang}|${dt || ""}`;
+  if (key === transitKey) return;
+  transitKey = key;
+  const box = $("#transit-card");
+  const d = await fetch(`/api/transits?lang=${lang}${dt ? `&date=${dt}` : ""}`).then((r) => r.json());
+  box.innerHTML = `<h3>${esc(d.title)}</h3><div class="table-wrap"><table class="transits">${d.items.map((x) =>
+    `<tr class="${x.past ? "past" : ""}"><td>${esc(x.date)}</td><td><b>${esc(x.planet)}</b></td><td>${esc(x.from)} → ${esc(x.to)}${x.retro ? " ↺" : ""}</td></tr>`).join("")}</table></div>`;
+  box.hidden = false;
 }
 $("#city").addEventListener("change", () => { loadToday(); loadMonth(); });
 $("#today-date").addEventListener("change", loadToday);
@@ -390,6 +417,7 @@ async function loadMonth() {
   if (!cities.length) await fillCities();
   const y = monthCursor.getFullYear(), m = monthCursor.getMonth() + 1;
   $("#month-title").textContent = `${t("months")[m - 1]} ${y}`;
+  $("#month-year").textContent = "";
   const grid = $("#month-grid");
   grid.innerHTML = `<p class="muted">${t("loading")}</p>`;
   const data = await fetch(`/api/month?year=${y}&month=${m}&${cityParams()}`).then((r) => r.json());
@@ -403,6 +431,7 @@ async function loadMonth() {
       ${d.festivals.map((f) => `<div class="f">${esc(f)}</div>`).join("")}
     </div>`).join("");
   grid.innerHTML = html;
+  $("#month-year").textContent = [...new Set(data.days.map((d) => d.year).filter(Boolean))].join(" / ");
   const detail = $("#day-detail");
   const show = (i) => {
     const d = data.days[i];

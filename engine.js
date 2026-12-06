@@ -389,7 +389,7 @@ const solarFrac = (lang) => (REGION[lang] === "kerala" ? 0.6 : 1);
 
 function dayTimes(day, tz, lat, lon) {
   const [sr, ss, nsr] = sunTimes(day, tz, lat, lon);
-  return { sunrise_jd: sr, sunset_jd: ss, next_sunrise_jd: nsr };
+  return { sunrise_jd: sr, sunset_jd: ss, next_sunrise_jd: nsr, lat, lon };
 }
 function attachPrev(p, day, tz, lat, lon) {
   const d1 = addDays(day.y, day.m, day.d, -1), d2 = addDays(day.y, day.m, day.d, -2);
@@ -410,7 +410,7 @@ function daily(day, tz, lat, lon, withTamil = true) {
     yoga: Math.floor(yogaLon(sunrise) / NAK_SPAN), yoga_end: ms(endTime(yogaLon, sunrise, NAK_SPAN)),
     karana: Math.floor(e / 6),
     rahu_kalam: win(RAHU_PART[wd]), yamagandam: win(YAMA_PART[wd]), kuligai: win(KULIGAI_PART[wd]),
-    next_sunrise: ms(nextSunrise), sunrise_jd: sunrise, sunset_jd: sunset, next_sunrise_jd: nextSunrise,
+    next_sunrise: ms(nextSunrise), sunrise_jd: sunrise, sunset_jd: sunset, next_sunrise_jd: nextSunrise, lat, lon,
   };
   if (withTamil) [out.tamil_month, out.tamil_day] = solarMonthDay(day, tz, lat, lon, withTamil === true ? 1 : withTamil);
   return out;
@@ -426,7 +426,6 @@ function festivalsFor(p, region = "tamil", lunar = null) {
     if (m === 9 && d === 1) k.push("thai_pongal");
     if (m === 3 && d === 18) k.push("aadi_perukku");
     if (m === 7 && p.nakshatra === 2) k.push("karthigai_deepam");
-    return k;
   }
   // Lunar festivals follow the tithi that holds at the time of day the observance needs
   // (midday, afternoon, evening, midnight...). When it holds on two days, the first is taken.
@@ -446,6 +445,8 @@ function festivalsFor(p, region = "tamil", lunar = null) {
   };
   const hit = (q, mm, tt, kind) => { const st = state(q, kind); return st.L === mm && st.t === tt; };
   const on = (mm, tt, kind) => hit(p, mm, tt, kind) && !(prev && hit(prev, mm, tt, kind));
+  const tithiAt = (q, kind) => state(q, kind).t;
+  const onT = (tt, kind) => tithiAt(p, kind) === tt && !(prev && tithiAt(prev, kind) === tt);
   // Pratipada at sunrise, or skipped entirely between this sunrise and the next.
   const pratipada = (mm) => {
     const a = state(p, "sunrise");
@@ -483,8 +484,89 @@ function festivalsFor(p, region = "tamil", lunar = null) {
     if (on(10, 28, "nishita")) k.push("sivaratri");
     if (on(6, 28, "arunodaya")) k.push("deepavali");
   }
+  // Monthly vratham days (every region).
+  if (onT(12, "pradosha") || onT(27, "pradosha")) k.push("pradosham");
+  if (!k.includes("maha_shivaratri") && !k.includes("sivaratri") && onT(28, "nishita")) k.push("masa_sivaratri");
+  const mr = (q) => (q._mr ??= (() => {
+    const r = swe.rise_trans(q.sunrise_jd, swe.SE_MOON, "", swe.SEFLG_MOSEPH, swe.SE_CALC_RISE, [p.lon, p.lat, 0], 0, 0);
+    return r ? Math.floor(elong(r[0]) / 12) : -1;
+  })());
+  if (mr(p) === 18 && !(prev && mr(prev) === 18)) k.push("sankatahara");
+  if (region === "tamil") {
+    const nk = (q) => Math.floor(moonLon(q.sunrise_jd) / NAK_SPAN);
+    if (nk(p) === 2 && !(prev && nk(prev) === 2) && !k.includes("karthigai_deepam")) k.push("karthigai");
+    if ((T.regional.kari_naal[String(m)] || []).includes(d)) k.push("kari_naal");
+    if (T.regional.vasthu_naal[String(m)] === d) k.push("vasthu_naal");
+  }
   return k;
 }
+function yearLabel(p, lang, region, lunar) {
+  const R = T.regional, y = p.date.y, gm = p.date.m, sm = p.tamil_month;
+  if (sm === undefined) return "";
+  const fillY = (name) => R.label[lang].year.replace("{name}", name);
+  if (region === "tamil") {
+    const gy = gm < 4 || (gm === 4 && sm >= 9) ? y - 1 : y;
+    return fillY(R.year_name[lang][mod(gy - 1987, 60)]);
+  }
+  if (region === "kerala") return fillY(String(gm >= 8 && sm >= 4 ? y - 824 : y - 825));
+  const gy = gm <= 4 && lunar.masa >= 8 ? y - 1 : y;
+  if (region === "purnimanta") return fillY(String(gy + 57));
+  return fillY(R.year_name[lang][mod(gy - 1987, 60)]);
+}
+
+// Gowri panchangam, nalla neram and horai for one day (only for the single-day view).
+function dayExtras(p, lang, tz) {
+  const R = T.regional, L = R.label[lang], wd = p.weekday;
+  const { sunrise_jd: sr, sunset_jd: ss, next_sunrise_jd: nsr } = p;
+  const parts = (a, b, n) => Array.from({ length: n }, (_, i) => [a + (b - a) * i / n, a + (b - a) * (i + 1) / n]);
+  const fmt = (jd) => hm(msFromJd(jd), tz);
+  const gw = (names, spans) => names.map((g, i) => ({ name: R.gowri_name[lang][g], start: fmt(spans[i][0]), end: fmt(spans[i][1]),
+                                                       good: R.gowri_good.includes(g), s: spans[i][0], e: spans[i][1] }));
+  const day = gw(R.gowri_day[wd], parts(sr, ss, 8)), night = gw(R.gowri_night[wd], parts(ss, nsr, 8));
+  // Nalla neram: good Gowri periods, with Rahu kalam and Yamagandam cut out.
+  const jd = (ms) => jdFromMs(ms);
+  const bad = [p.rahu_kalam, p.yamagandam].map((w) => [jd(w.start), jd(w.end)]);
+  let good = [...day, ...night].filter((g) => g.good).map((g) => [g.s, g.e]);
+  for (const [bs, be] of bad) good = good.flatMap(([a, b]) => (be <= a || bs >= b ? [[a, b]] : [[a, Math.min(b, bs)], [Math.max(a, be), b]]).filter(([x, y]) => y - x > 1 / 1440));
+  good.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const g of good) { const l = merged[merged.length - 1]; if (l && g[0] - l[1] < 1 / 1440) l[1] = g[1]; else merged.push([...g]); }
+  const order = R.horai_order, first = order.indexOf(R.weekday_lord[wd]);
+  const hspans = [...parts(sr, ss, 12), ...parts(ss, nsr, 12)];
+  const horai = hspans.map(([a, b], i) => { const lord = order[(first + i) % 7];
+    return { name: N("PLANET", lang)[lord], start: fmt(a), end: fmt(b), good: R.horai_good.includes(lord) }; });
+  const clean = (arr) => arr.map(({ s, e, ...r }) => r);
+  return { labels: { gowri: L.gowri, day: L.day, night: L.night, nalla: L.nalla, horai: L.horai, good: L.good },
+           gowri: { day: clean(day), night: clean(night) },
+           nalla_neram: merged.map(([a, b]) => `${fmt(a)} – ${fmt(b)}`), horai };
+}
+
+// Sign changes of the slow planets around a date (Thirukanitham, Lahiri).
+export function transits(q) {
+  const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata";
+  const base = q.date ? parseDate(q.date) : tzParts(Date.now(), tz);
+  const jd0 = jdFromMs(Date.UTC(base.y, base.m - 1, base.d));
+  const signOf = (pl, jd) => Math.floor(sidereal(jd, pl)[0] / 30);
+  const out = [];
+  for (const pl of ["jupiter", "saturn", "rahu"]) {
+    let prev = signOf(pl, jd0 - 400);
+    for (let jd = jd0 - 399; jd <= jd0 + 1100; jd += 1) {
+      const s = signOf(pl, jd);
+      if (s === prev) continue;
+      let lo = jd - 1, hi = jd;
+      for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (signOf(pl, mid) === prev) lo = mid; else hi = mid; }
+      out.push({ key: pl, planet: N("PLANET", lang)[pl] + (pl === "rahu" ? " · " + N("PLANET", lang).ketu : ""),
+                 date: localDate(msFromJd(hi), tz), when: dayHm(msFromJd(hi), tz),
+                 from: N("RASI", lang)[prev] + (pl === "rahu" ? " · " + N("RASI", lang)[(prev + 6) % 12] : ""),
+                 to: N("RASI", lang)[s] + (pl === "rahu" ? " · " + N("RASI", lang)[(s + 6) % 12] : ""),
+                 retro: sidereal(hi, pl)[1] < 0 && pl !== "rahu", past: hi < jd0 });
+      prev = s;
+    }
+  }
+  out.sort((a, b) => a.date.localeCompare(b.date));
+  return { title: T.regional.label[lang].transit, items: out };
+}
+
 function panchangJson(p, lang, tz) {
   const t = p.tithi, rng = (w) => `${hm(w.start, tz)} – ${hm(w.end, tz)}`;
   const out = {
@@ -498,7 +580,8 @@ function panchangJson(p, lang, tz) {
   };
   const region = REGION[lang] || "tamil";
   const lunar = region === "amanta" || region === "purnimanta" || region === "kerala" ? lunarMonth(p.sunrise_jd) : null;
-  out.festivals = festivalsFor(p, region, lunar).map((k) => (T.regional.festival[lang] || {})[k] ?? T.festival[lang][k]);
+  out.festivals = festivalsFor(p, region, lunar).map((k) => (T.regional.festival[lang] || {})[k] ?? (T.regional.festival_extra[lang] || {})[k] ?? T.festival[lang][k]);
+  out.year = yearLabel(p, lang, region, lunar);
   if (p.tamil_month !== undefined) {
     if (region === "tamil") {
       out.tamil_month = N("TAMIL_MONTH", lang)[p.tamil_month];
@@ -523,8 +606,8 @@ export function panchangDay(q, nowMs = Date.now()) {
   const day = q.date ? parseDate(q.date) : tzParts(nowMs, tz);
   const dd = { y: day.y, m: day.m, d: day.d }, lat = num(q.lat, 13.0827), lon = num(q.lon, 80.2707);
   const p = daily(dd, tz, lat, lon, solarFrac(lang));
-  if ((REGION[lang] || "tamil") !== "tamil") attachPrev(p, dd, tz, lat, lon);
-  return panchangJson(p, lang, tz);
+  attachPrev(p, dd, tz, lat, lon);
+  return { ...panchangJson(p, lang, tz), ...dayExtras(p, lang, tz) };
 }
 
 export function panchangMonth(q) {
@@ -541,9 +624,7 @@ export function panchangMonth(q) {
   for (let i = 0; i < nDays; i++) {
     const d = addDays(year, month, 1, i);
     const p = daily(d, tz, lat, lon, false);
-    if ((REGION[lang] || "tamil") !== "tamil") {
-      if (i === 0) attachPrev(p, d, tz, lat, lon); else p.prev = prevDay;
-    }
+    if (i === 0) attachPrev(p, d, tz, lat, lon); else p.prev = prevDay;
     prevDay = p;
     if (i > 0) {
       const sign = signAt(d, tz, lat, lon, frac);
