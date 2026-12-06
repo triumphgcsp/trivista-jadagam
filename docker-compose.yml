@@ -5,7 +5,7 @@ services:
     build: .
     restart: unless-stopped
     environment:
-      SOURCE_URL: ${SOURCE_URL:-}
+      SOURCE_URL: ${SOURCE_URL:-https://github.com/triumphgcsp/trivista-jadagam}
       PDF_PER_MINUTE: "6"
       PDF_CONCURRENCY: "2"
       WORKERS: "2"

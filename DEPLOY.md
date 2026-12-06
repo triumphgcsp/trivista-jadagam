@@ -26,7 +26,7 @@ You need only a web browser and a Google account. Google asks for a payment card
    gcloud run deploy trivista-jadagam --source . --region asia-south1 \
      --allow-unauthenticated --memory 1Gi --cpu 1 --concurrency 20 \
      --min-instances 0 --max-instances 3 \
-     --set-env-vars PDF_CONCURRENCY=2,SOURCE_URL=https://github.com/your-account/jadagam-portal
+     --set-env-vars PDF_CONCURRENCY=2,SOURCE_URL=https://github.com/triumphgcsp/trivista-jadagam
    ```
    Answer **Y** if it asks to create a repository. The build takes about 5 to 8 minutes.
 5. At the end it prints a link like `https://trivista-jadagam-xxxxx.a.run.app`. That is your live site, already on HTTPS. Share it.

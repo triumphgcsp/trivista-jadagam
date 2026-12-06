@@ -28,13 +28,13 @@ git init
 git add .
 git commit -m "First version"
 git branch -M main
-git remote add origin https://github.com/YOUR-ACCOUNT/trivista-jadagam.git
+git remote add origin https://github.com/triumphgcsp/trivista-jadagam.git
 git push -u origin main
 ```
 
 ## 3. Link the site to the code
 
-Copy the repository address, for example `https://github.com/YOUR-ACCOUNT/trivista-jadagam`, and set it
+Copy the repository address, for example `https://github.com/triumphgcsp/trivista-jadagam`, and set it
 as `SOURCE_URL` where the site runs:
 
 - **VPS:** in the `.env` file, set `SOURCE_URL=...`, then run `docker compose up -d`.

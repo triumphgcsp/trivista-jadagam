@@ -35,7 +35,7 @@ from . import report
 app = FastAPI(title="TRIVISTA Jadagam API", version="0.2.0",
               docs_url=None if os.environ.get("PRODUCTION") else "/docs", redoc_url=None)
 
-SOURCE_URL = os.environ.get("SOURCE_URL", "")
+SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/triumphgcsp/trivista-jadagam")
 PDF_PER_MINUTE = int(os.environ.get("PDF_PER_MINUTE", "6"))
 PDF_CONCURRENCY = asyncio.Semaphore(int(os.environ.get("PDF_CONCURRENCY", "2")))
 FORECAST_YEARS = 30
