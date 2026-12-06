@@ -1,0 +1,493 @@
+// TRIVISTA Jadagam engine for the browser: a line-by-line port of engine/*.py and api/main.py.
+// Uses Swiss Ephemeris compiled to WebAssembly (swisseph-wasm, GPL-3.0-or-later) with Lahiri
+// ayanamsa and the built-in Moshier ephemeris, the same model the Python server used.
+// Texts come from data/tables.json, which tools/export_tables.py writes from the Python tables.
+import SwissEph from "./vendor/swisseph/src/swisseph.js";
+
+let swe = null;
+let T = null;
+
+const NAK_SPAN = 360 / 27;
+const PADA_SPAN = NAK_SPAN / 4;
+const NAVAMSA_SPAN = 30 / 9;
+const DASA_YEAR_DAYS = 365.25;
+const DAY_MS = 86400000;
+const FORECAST_YEARS = 30;
+const DASA_ORDER = ["ketu", "venus", "sun", "moon", "mars", "rahu", "jupiter", "saturn", "mercury"];
+const DASA_YEARS = { ketu: 7, venus: 20, sun: 6, moon: 10, mars: 7, rahu: 18, jupiter: 16, saturn: 19, mercury: 17 };
+const BODY_KEYS = ["sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"];
+const RAHU_PART = [2, 7, 5, 6, 4, 3, 8];
+const YAMA_PART = [4, 3, 2, 1, 7, 6, 5];
+const KULIGAI_PART = [6, 5, 4, 3, 2, 1, 7];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const SOURCE_URL = "https://github.com/triumphgcsp/trivista-jadagam";
+
+export class ApiError extends Error {
+  constructor(status, detail) { super(detail); this.status = status; this.detail = detail; }
+}
+
+export async function init(tables) {
+  if (swe) return;
+  T = tables || await fetch(new URL("data/tables.json", import.meta.url)).then((r) => r.json());
+  const s = new SwissEph();
+  await s.initSwissEph();
+  swe = s;
+}
+export const tables = () => T;
+
+// ---------- small helpers ----------
+const mod = (a, n) => ((a % n) + n) % n;
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+function pyRound(x) { // Python round(): halves go to the even neighbour
+  const f = Math.floor(x), diff = x - f;
+  if (diff > 0.5) return f + 1;
+  if (diff < 0.5) return f;
+  return f % 2 === 0 ? f : f + 1;
+}
+const N = (key, lang) => T.names[key][lang];
+export const langOrDefault = (l) => (T.names.RASI[l] ? l : "ta");
+
+// ---------- time zones (IANA, with historical offsets from the browser's ICU data) ----------
+const fmtCache = {};
+function tzParts(ms, tz) {
+  const f = fmtCache[tz] ??= new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric",
+    hour: "numeric", minute: "numeric", second: "numeric", weekday: "short",
+  });
+  const p = {};
+  for (const x of f.formatToParts(new Date(Math.floor(ms)))) p[x.type] = x.value;
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, mi: +p.minute, s: +p.second,
+           ms: mod(Math.floor(ms), 1000) };
+}
+function tzOffsetMs(ms, tz) {
+  const p = tzParts(ms, tz);
+  return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s, p.ms) - Math.floor(ms);
+}
+function checkTz(tz) {
+  try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); } catch (e) { throw new ApiError(400, "Unknown time zone"); }
+}
+// Local wall time in tz -> UTC epoch ms (earlier offset for ambiguous times, like Python's fold=0).
+function wallToUtc(y, m, d, h, mi, s, tz, msPart = 0) {
+  const g = Date.UTC(y, m - 1, d, h, mi, s, msPart);
+  let t = g - tzOffsetMs(g, tz);
+  t = g - tzOffsetMs(t, tz);
+  return t;
+}
+const jdFromMs = (ms) => ms / DAY_MS + 2440587.5;
+const msFromJd = (jd) => (jd - 2440587.5) * DAY_MS;
+const isoDate = (p) => `${pad(p.y, 4)}-${pad(p.m)}-${pad(p.d)}`;
+const localDate = (ms, tz) => isoDate(tzParts(ms, tz));
+const pyWeekday = (y, m, d) => mod(new Date(Date.UTC(y, m - 1, d)).getUTCDay() - 1, 7); // Mon=0
+function addDays(y, m, d, n) {
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+}
+function parseDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if (!m) throw new ApiError(422, "Invalid date");
+  const r = { y: +m[1], m: +m[2], d: +m[3] };
+  const chk = addDays(r.y, r.m, r.d, 0);
+  if (chk.m !== r.m || chk.d !== r.d) throw new ApiError(422, "Invalid date");
+  return r;
+}
+function hm(ms, tz) {
+  const p = tzParts(ms, tz);
+  return `${p.h % 12 || 12}:${pad(p.mi)} ${p.h < 12 ? "AM" : "PM"}`;
+}
+function dayHm(ms, tz) {
+  const p = tzParts(ms, tz);
+  return `${pad(p.d)} ${MON[p.m - 1]} ${pad(p.h % 12 || 12)}:${pad(p.mi)} ${p.h < 12 ? "AM" : "PM"}`;
+}
+
+// ---------- astro.py ----------
+const FLAGS = () => swe.SEFLG_MOSEPH | swe.SEFLG_SIDEREAL | swe.SEFLG_SPEED;
+const SWE_ID = () => ({ sun: swe.SE_SUN, moon: swe.SE_MOON, mars: swe.SE_MARS, mercury: swe.SE_MERCURY,
+  jupiter: swe.SE_JUPITER, venus: swe.SE_VENUS, saturn: swe.SE_SATURN, rahu: swe.SE_MEAN_NODE });
+const lahiri = () => swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
+
+function sidereal(jd, planet) {
+  if (planet === "ketu") {
+    const [lon, sp] = sidereal(jd, "rahu");
+    return [mod(lon + 180, 360), sp];
+  }
+  lahiri();
+  const r = swe.calc_ut(jd, SWE_ID()[planet], FLAGS());
+  return [mod(r[0], 360), r[3]];
+}
+function nakshatraOf(lon) {
+  return [Math.floor(lon / NAK_SPAN), Math.floor(mod(lon, NAK_SPAN) / PADA_SPAN) + 1];
+}
+const navamsaSign = (lon) => mod(Math.floor(lon / NAVAMSA_SPAN), 12);
+
+function computeBodies(jd, lat, lon) {
+  const bodies = BODY_KEYS.map((k) => {
+    const [l, sp] = sidereal(jd, k);
+    return { key: k, longitude: l, speed: sp };
+  });
+  lahiri();
+  const h = swe.houses_ex(jd, swe.SEFLG_SIDEREAL, lat, lon, "P");
+  bodies.unshift({ key: "lagna", longitude: mod(h.ascmc[0], 360), speed: 0 });
+  for (const b of bodies) {
+    b.rasi = Math.floor(b.longitude / 30);
+    b.degInSign = mod(b.longitude, 30);
+    b.retrograde = b.speed < 0 && b.key !== "rahu" && b.key !== "ketu";
+  }
+  return bodies;
+}
+
+function vimshottari(moonLon, birthMs) {
+  const nak = Math.floor(moonLon / NAK_SPAN);
+  const elapsed = mod(moonLon, NAK_SPAN) / NAK_SPAN;
+  const first = nak % 9;
+  let start = birthMs - elapsed * DASA_YEARS[DASA_ORDER[first]] * DASA_YEAR_DAYS * DAY_MS;
+  const dasas = [];
+  for (let i = 0; i < 9; i++) {
+    const lord = DASA_ORDER[(first + i) % 9], years = DASA_YEARS[lord];
+    const end = start + years * DASA_YEAR_DAYS * DAY_MS;
+    const dasa = { lord, years, start, end, bhuktis: [] };
+    let b = start;
+    for (let j = 0; j < 9; j++) {
+      const bl = DASA_ORDER[(DASA_ORDER.indexOf(lord) + j) % 9];
+      const e = b + years * DASA_YEARS[bl] / 120 * DASA_YEAR_DAYS * DAY_MS;
+      dasa.bhuktis.push({ lord: bl, start: b, end: e });
+      b = e;
+    }
+    dasas.push(dasa);
+    start = end;
+  }
+  return dasas;
+}
+
+function birthBalance(moonLon) {
+  const lord = DASA_ORDER[Math.floor(moonLon / NAK_SPAN) % 9];
+  const rem = (1 - mod(moonLon, NAK_SPAN) / NAK_SPAN) * DASA_YEARS[lord];
+  let y = Math.trunc(rem);
+  const mf = (rem - y) * 12;
+  let m = Math.trunc(mf);
+  let d = Math.trunc(pyRound((mf - m) * 30.4375));
+  if (d >= 30) { m += 1; d = 0; }
+  if (m >= 12) { y += 1; m = 0; }
+  return { lord, years: y, months: m, days: d };
+}
+
+function computeChart(w, tz, lat, lon) {
+  const utc = wallToUtc(w.y, w.m, w.d, w.h, w.mi, 0, tz);
+  const jd = jdFromMs(utc);
+  const bodies = computeBodies(jd, lat, lon);
+  const by = Object.fromEntries(bodies.map((b) => [b.key, b]));
+  const [nak, pada] = nakshatraOf(by.moon.longitude);
+  lahiri();
+  return {
+    utc, utcOffsetHours: tzOffsetMs(utc, tz) / 3600000, jd,
+    ayanamsa: swe.get_ayanamsa_ut(jd), bodies,
+    lagnaRasi: by.lagna.rasi, moonRasi: by.moon.rasi, nakshatra: nak, padam: pada,
+    balance: birthBalance(by.moon.longitude), dasas: vimshottari(by.moon.longitude, utc),
+  };
+}
+
+// ---------- api/main.py helpers ----------
+export function dms(deg) {
+  const d = Math.trunc(deg);
+  let m = Math.trunc((deg - d) * 60);
+  let s = Math.trunc(pyRound(((deg - d) * 60 - m) * 60));
+  if (s === 60) { m += 1; s = 0; }
+  return `${d}°${pad(m)}′${pad(s)}″`;
+}
+function tithiName(i, lang) {
+  if (i === 14) return N("FULL_MOON", lang);
+  if (i === 29) return N("NEW_MOON", lang);
+  return N("TITHI", lang)[i % 15];
+}
+function karanaName(i, lang) {
+  const fixed = N("KARANA_FIXED", lang);
+  if (fixed[String(i)] !== undefined) return fixed[String(i)];
+  return N("KARANA_MOVABLE", lang)[mod(i - 1, 7)];
+}
+const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const bhuktiText = (lang, dasa, bhukti, key) => fill(T.bhukti_head[lang], { dasa, bhukti }) + T.bhukti_theme[lang][key];
+function details(lang, planet) {
+  const d = T.detail[lang][planet];
+  return T.areas.map((a) => ({ key: a, label: T.area_label[lang][a], text: d[a] }));
+}
+const retroLabel = (lang) => (T.report.retro[lang] ?? " (R)");
+
+function parseWall(dateStr, time) {
+  const dt = parseDate(dateStr);
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(time || ""));
+  if (!m) throw new ApiError(422, "Invalid time");
+  const h = +m[1], mi = +m[2];
+  if (!(h >= 0 && h < 24 && mi >= 0 && mi < 60)) throw new ApiError(400, "Invalid time");
+  return { ...dt, h, mi };
+}
+function checkBirth(inp) {
+  if (!inp.name || String(inp.name).length > 100) throw new ApiError(422, "Invalid name");
+  if (!(inp.lat >= -66 && inp.lat <= 66) || !(inp.lon >= -180 && inp.lon <= 180)) throw new ApiError(422, "Invalid place");
+  checkTz(inp.tz);
+}
+
+export function buildChart(inp, nowMs = Date.now()) {
+  checkBirth(inp);
+  const lang = langOrDefault(inp.lang || "ta");
+  const w = parseWall(inp.date, inp.time);
+  const tz = inp.tz;
+  const c = computeChart(w, tz, +inp.lat, +inp.lon);
+  const PL = N("PLANET", lang), PS = N("PLANET_SHORT", lang), RS = N("RASI", lang), NK = N("NAKSHATRA", lang);
+
+  const rasiBoxes = {}, navBoxes = {};
+  for (let i = 0; i < 12; i++) { rasiBoxes[i] = []; navBoxes[i] = []; }
+  const planets = [];
+  for (const b of c.bodies) {
+    const nav = navamsaSign(b.longitude);
+    const [nak, pada] = nakshatraOf(b.longitude);
+    rasiBoxes[b.rasi].push(PS[b.key] + (b.retrograde ? retroLabel(lang).trim() : ""));
+    navBoxes[nav].push(PS[b.key]);
+    planets.push({ key: b.key, name: PL[b.key], rasi: RS[b.rasi], degree: dms(b.degInSign),
+                   nakshatra: NK[nak], padam: pada, navamsa: RS[nav], retrograde: b.retrograde });
+  }
+
+  const np = tzParts(nowMs, tz);
+  const hd = np.m === 2 && np.d === 29 ? 28 : np.d;
+  const horizon = wallToUtc(np.y + FORECAST_YEARS, np.m, hd, np.h, np.mi, np.s, tz, np.ms);
+  const dasas = [], forecast = [];
+  for (const d of c.dasas) {
+    const bhuktis = [];
+    for (const bk of d.bhuktis) {
+      const item = { lord: PL[bk.lord], start: localDate(bk.start, tz), end: localDate(bk.end, tz),
+                     current: bk.start <= nowMs && nowMs < bk.end,
+                     text: bhuktiText(lang, PL[d.lord], PL[bk.lord], bk.lord) };
+      bhuktis.push(item);
+      if (bk.end > nowMs && bk.start < horizon) forecast.push({ ...item, dasa: PL[d.lord], details: details(lang, bk.lord) });
+    }
+    dasas.push({ lord: PL[d.lord], years: d.years, start: localDate(d.start, tz), end: localDate(d.end, tz),
+                 current: d.start <= nowMs && nowMs < d.end, before_birth: d.start < c.utc,
+                 text: T.dasa_text[lang][d.lord], details: details(lang, d.lord), bhuktis });
+  }
+  const bal = c.balance;
+  const str = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [String(k), v]));
+  return {
+    name: inp.name,
+    birth: { date: isoDate(w), time: inp.time, place: inp.place || "", lat: +inp.lat, lon: +inp.lon, tz,
+             utc_offset: c.utcOffsetHours, weekday: N("WEEKDAY", lang)[pyWeekday(w.y, w.m, w.d)] },
+    settings: { ayanamsa: "Lahiri", ayanamsa_value: dms(c.ayanamsa), dasa_year_days: DASA_YEAR_DAYS },
+    summary: { lagnam: RS[c.lagnaRasi], rasi: RS[c.moonRasi], nakshatra: NK[c.nakshatra], padam: c.padam },
+    balance: { lord: PL[bal.lord], years: bal.years, months: bal.months, days: bal.days },
+    rasi_chart: str(rasiBoxes), navamsa_chart: str(navBoxes), rasi_names: RS, planets, dasas,
+    forecast: { years: FORECAST_YEARS, from: localDate(nowMs, tz), to: localDate(horizon, tz), periods: forecast },
+    disclaimer: T.disclaimer[lang],
+  };
+}
+
+// ---------- panchang.py ----------
+function riseSet(jdStart, lat, lon, rise) {
+  const tret = swe.rise_trans(jdStart, swe.SE_SUN, "", swe.SEFLG_MOSEPH, rise ? swe.SE_CALC_RISE : swe.SE_CALC_SET,
+                              [lon, lat, 0], 0, 0);
+  if (!tret) throw new ApiError(400, "Sun does not rise or set at this place on this date");
+  return tret[0];
+}
+function sunTimes(day, tz, lat, lon) {
+  const jd0 = jdFromMs(wallToUtc(day.y, day.m, day.d, 0, 0, 0, tz));
+  const sunrise = riseSet(jd0, lat, lon, true);
+  const sunset = riseSet(sunrise, lat, lon, false);
+  return [sunrise, sunset, riseSet(sunset, lat, lon, true)];
+}
+const elong = (jd) => mod(sidereal(jd, "moon")[0] - sidereal(jd, "sun")[0], 360);
+const yogaLon = (jd) => mod(sidereal(jd, "moon")[0] + sidereal(jd, "sun")[0], 360);
+const moonLon = (jd) => sidereal(jd, "moon")[0];
+function endTime(fn, jd, span, maxDays = 1.5) {
+  const target = mod((Math.floor(fn(jd) / span) + 1) * span, 360);
+  const passed = (t) => mod(fn(t) - target, 360) < 180;
+  let lo = jd, hi = jd + 0.05;
+  while (!passed(hi) && hi - jd < maxDays) { lo = hi; hi += 0.05; }
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (passed(mid)) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+const signAtSunset = (day, tz, lat, lon) => Math.floor(sidereal(sunTimes(day, tz, lat, lon)[1], "sun")[0] / 30);
+function tamilMonthDay(day, tz, lat, lon) {
+  const sign = signAtSunset(day, tz, lat, lon);
+  let n = 1, probe = addDays(day.y, day.m, day.d, -1);
+  while (signAtSunset(probe, tz, lat, lon) === sign && n < 33) { n += 1; probe = addDays(probe.y, probe.m, probe.d, -1); }
+  return [sign, n];
+}
+function daily(day, tz, lat, lon, withTamil = true) {
+  const [sunrise, sunset, nextSunrise] = sunTimes(day, tz, lat, lon);
+  const part = (sunset - sunrise) / 8;
+  const wd = pyWeekday(day.y, day.m, day.d);
+  const ms = msFromJd;
+  const win = (n) => { const s = sunrise + (n - 1) * part; return { start: ms(s), end: ms(s + part) }; };
+  const e = elong(sunrise);
+  const out = {
+    date: day, weekday: wd, sunrise: ms(sunrise), sunset: ms(sunset),
+    tithi: Math.floor(e / 12), tithi_end: ms(endTime(elong, sunrise, 12)),
+    nakshatra: Math.floor(moonLon(sunrise) / NAK_SPAN), nakshatra_end: ms(endTime(moonLon, sunrise, NAK_SPAN)),
+    yoga: Math.floor(yogaLon(sunrise) / NAK_SPAN), yoga_end: ms(endTime(yogaLon, sunrise, NAK_SPAN)),
+    karana: Math.floor(e / 6),
+    rahu_kalam: win(RAHU_PART[wd]), yamagandam: win(YAMA_PART[wd]), kuligai: win(KULIGAI_PART[wd]),
+    next_sunrise: ms(nextSunrise),
+  };
+  if (withTamil) [out.tamil_month, out.tamil_day] = tamilMonthDay(day, tz, lat, lon);
+  return out;
+}
+function festivalsFor(p) {
+  const k = [], t = p.tithi, m = p.tamil_month, d = p.tamil_day;
+  if (t === 14) k.push("pournami");
+  if (t === 29) k.push("amavasai");
+  if (t === 10 || t === 25) k.push("ekadasi");
+  if (t === 5) k.push("sashti");
+  if (m === 0 && d === 1) k.push("tamil_new_year");
+  if (m === 9 && d === 1) k.push("thai_pongal");
+  if (m === 3 && d === 18) k.push("aadi_perukku");
+  if (m === 7 && p.nakshatra === 2) k.push("karthigai_deepam");
+  return k;
+}
+function panchangJson(p, lang, tz) {
+  const t = p.tithi, rng = (w) => `${hm(w.start, tz)} – ${hm(w.end, tz)}`;
+  const out = {
+    date: isoDate(p.date), weekday: N("WEEKDAY", lang)[p.weekday],
+    sunrise: hm(p.sunrise, tz), sunset: hm(p.sunset, tz),
+    paksha: N("PAKSHA", lang)[t < 15 ? 0 : 1],
+    tithi: tithiName(t, lang), tithi_end: dayHm(p.tithi_end, tz),
+    nakshatra: N("NAKSHATRA", lang)[p.nakshatra], nakshatra_end: dayHm(p.nakshatra_end, tz),
+    yoga: N("YOGA", lang)[p.yoga], karana: karanaName(p.karana, lang),
+    rahu_kalam: rng(p.rahu_kalam), yamagandam: rng(p.yamagandam), kuligai: rng(p.kuligai),
+    festivals: festivalsFor(p).map((k) => T.festival[lang][k]),
+  };
+  if (p.tamil_month !== undefined) {
+    out.tamil_month = N("TAMIL_MONTH", lang)[p.tamil_month];
+    out.tamil_day = p.tamil_day;
+  }
+  return out;
+}
+const num = (v, d) => (v === null || v === undefined || v === "" ? d : +v);
+
+export function panchangDay(q, nowMs = Date.now()) {
+  const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata";
+  checkTz(tz);
+  const day = q.date ? parseDate(q.date) : tzParts(nowMs, tz);
+  return panchangJson(daily({ y: day.y, m: day.m, d: day.d }, tz, num(q.lat, 13.0827), num(q.lon, 80.2707)), lang, tz);
+}
+
+export function panchangMonth(q) {
+  const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata";
+  checkTz(tz);
+  const year = +q.year, month = +q.month, lat = num(q.lat, 13.0827), lon = num(q.lon, 80.2707);
+  if (!(month >= 1 && month <= 12 && year >= 1900 && year <= 2100)) throw new ApiError(400, "Out of range");
+  const first = { y: year, m: month, d: 1 };
+  let [tm, td] = tamilMonthDay(first, tz, lat, lon);
+  const nDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const days = [];
+  for (let i = 0; i < nDays; i++) {
+    const d = addDays(year, month, 1, i);
+    const p = daily(d, tz, lat, lon, false);
+    if (i > 0) {
+      const sign = signAtSunset(d, tz, lat, lon);
+      if (sign !== tm) { tm = sign; td = 1; } else td += 1;
+    }
+    p.tamil_month = tm; p.tamil_day = td;
+    days.push(panchangJson(p, lang, tz));
+  }
+  return { year, month, first_weekday: pyWeekday(year, month, 1), days };
+}
+
+// ---------- porutham.py ----------
+function porMatch(gs, gr, bs, br) {
+  const P = T.porutham;
+  const inSet = (arr, x) => arr.includes(x);
+  const pairIn = (pairs, a, b) => pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const gana = (n) => (inSet(P.deva, n) ? "deva" : inSet(P.manushya, n) ? "manushya" : "rakshasa");
+  const n = mod(bs - gs, 27) + 1, r = mod(br - gr, 12) + 1, s = {};
+  s.dina = [0, 2, 4, 6, 8].includes(n % 9) ? 2 : 0;
+  const g = gana(gs), b = gana(bs);
+  s.gana = g === b ? 2 : (new Set([g, b]).has("deva") && new Set([g, b]).has("manushya")) ? 1 : 0;
+  s.mahendra = [4, 7, 10, 13, 16, 19, 22, 25].includes(n) ? 2 : 0;
+  s.stree_deergham = n >= 13 ? 2 : n >= 7 ? 1 : 0;
+  const yg = P.yoni[gs], yb = P.yoni[bs];
+  s.yoni = pairIn(P.yoni_enemy, yg, yb) && yg !== yb ? 0 : (yg === yb ? 2 : 1);
+  s.rasi = [1, 7, 9, 10, 11].includes(r) ? 2 : [2, 6, 8, 12].includes(r) ? 0 : 1;
+  const lg = P.rasi_lord[gr], lb = P.rasi_lord[br];
+  s.rasi_adhipathi = lg === lb ? 2 : (P.enemies[lg].includes(lb) || P.enemies[lb].includes(lg)) ? 0 : 2;
+  s.vasya = P.vasya[gr].includes(br) || P.vasya[br].includes(gr) ? 2 : 0;
+  s.rajju = P.rajju[gs] === P.rajju[bs] ? 0 : 2;
+  s.vedhai = pairIn(P.vedhai, gs, bs) && gs !== bs ? 0 : 2;
+  const matched = P.order.filter((k) => s[k] > 0).length;
+  const criticalOk = P.critical.every((k) => s[k] > 0);
+  const verdict = !criticalOk ? "critical_fail" : matched >= 7 ? "good" : matched >= 5 ? "average" : "weak";
+  return { scores: s, matched, verdict };
+}
+function starRasi(p) {
+  if (!p || !p.name) throw new ApiError(422, "Name is required");
+  const has = (v) => v !== null && v !== undefined && v !== "";
+  if (has(p.nakshatra) && has(p.rasi)) {
+    const n = +p.nakshatra, r = +p.rasi;
+    if (!(n >= 0 && n <= 26 && r >= 0 && r <= 11)) throw new ApiError(422, "Invalid nakshatra or rasi");
+    if (r !== Math.trunc(n * 4 / 9) && r !== Math.trunc((n * 4 + 3) / 9))
+      throw new ApiError(400, `${p.name}: this rasi does not contain this nakshatra`);
+    return [n, r];
+  }
+  if (![p.date, p.time, p.lat, p.lon].every(has)) throw new ApiError(400, `${p.name}: give birth details or nakshatra and rasi`);
+  const tz = p.tz || "Asia/Kolkata";
+  checkTz(tz);
+  const c = computeChart(parseWall(p.date, p.time), tz, +p.lat, +p.lon);
+  return [c.nakshatra, c.moonRasi];
+}
+export function porutham(inp) {
+  const lang = langOrDefault(inp.lang || "ta"), P = T.porutham;
+  const [gs, gr] = starRasi(inp.girl);
+  const [bs, br] = starRasi(inp.boy);
+  const m = porMatch(gs, gr, bs, br);
+  const NK = N("NAKSHATRA", lang), RS = N("RASI", lang);
+  return {
+    girl: { name: inp.girl.name, nakshatra: NK[gs], rasi: RS[gr] },
+    boy: { name: inp.boy.name, nakshatra: NK[bs], rasi: RS[br] },
+    items: P.order.map((k) => ({ key: k, name: P.names[lang][k], score: m.scores[k],
+                                 result: P.result[lang][String(m.scores[k])], critical: P.critical.includes(k) })),
+    matched: m.matched, total: 10, verdict: P.verdict[lang][m.verdict], verdict_key: m.verdict,
+    disclaimer: T.disclaimer[lang],
+  };
+}
+
+// ---------- numerology.py ----------
+export function numerology(q) {
+  const lang = langOrDefault(q.lang || "ta"), U = T.numerology;
+  if (!q.name || String(q.name).length > 100) throw new ApiError(422, "Invalid name");
+  const birth = parseDate(q.birth);
+  const clean = String(q.name).toUpperCase().replace(/[^A-Z]/g, "");
+  if (!clean) throw new ApiError(400, "Name must contain English letters");
+  const reduce = (n) => { while (n > 9) n = [...String(n)].reduce((a, c) => a + +c, 0); return n; };
+  const lettersFor = (n) => Object.keys(U.chaldean).filter((k) => U.chaldean[k] === n).sort();
+  const breakdown = [...clean].map((c) => ({ letter: c, value: U.chaldean[c] }));
+  const compound = breakdown.reduce((a, d) => a + d.value, 0);
+  const nameNo = reduce(compound), birthNo = reduce(birth.d);
+  const destinyNo = reduce([...`${pad(birth.d)}${pad(birth.m)}${pad(birth.y, 4)}`].reduce((a, c) => a + +c, 0));
+  const fr = U.friendly[String(birthNo)], fd = U.friendly[String(destinyNo)];
+  const fit = fr.includes(nameNo) && fd.includes(nameNo) ? "good" : fr.includes(nameNo) || fd.includes(nameNo) ? "average" : "change";
+  const both = fr.filter((x) => fd.includes(x)).sort((a, b) => a - b);
+  const planets = { name: U.planet_of[String(nameNo)], birth: U.planet_of[String(birthNo)], destiny: U.planet_of[String(destinyNo)] };
+  const lucky = {};
+  for (const n of both) { const l = lettersFor(n); if (l.length) lucky[n] = l; }
+  const PL = N("PLANET", lang);
+  return {
+    name_letters: clean, breakdown, compound, name_number: nameNo, birth_number: birthNo, destiny_number: destinyNo,
+    planets, fit, suggested_name_numbers: both, lucky_letters: lucky,
+    planet_names: { name: PL[planets.name], birth: PL[planets.birth], destiny: PL[planets.destiny] },
+    fit_text: U.fit[lang][fit],
+  };
+}
+
+// ---------- lists and places ----------
+export function lists(q) {
+  const lang = langOrDefault(q.lang || "ta");
+  return { nakshatra: N("NAKSHATRA", lang), rasi: N("RASI", lang) };
+}
+export function places(q) {
+  const s = String(q.q || "").trim().toLowerCase();
+  const limit = Math.min(50, Math.max(1, num(q.limit, 10)));
+  const out = [];
+  for (const p of T.places) {
+    if (!s || p.name_en.toLowerCase().startsWith(s) || p.name_ta.startsWith(s) || p.name_en.toLowerCase().includes(s)) out.push(p);
+    if (out.length >= limit) break;
+  }
+  return out;
+}

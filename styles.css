@@ -1,0 +1,212 @@
+/* Modern olai suvadi (palm-leaf manuscript) theme */
+:root {
+  --leaf: #efe0b4;
+  --leaf-deep: #e2cc8e;
+  --fibre: rgba(120, 90, 30, 0.07);
+  --ink: #2a1c0c;
+  --ink-soft: #5c4526;
+  --turmeric: #b97a0b;
+  --kumkum: #9e1b1b;
+  --string: #7a4b1c;
+  --bg: #f8f3e6;
+  --line: #a8875a;
+  --radius: 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --leaf: #2f2a22; --leaf-deep: #3a3328; --fibre: rgba(255, 230, 170, 0.04);
+    --ink: #f3e7c9; --ink-soft: #cdb98f; --turmeric: #e0a53a; --kumkum: #e46a5e;
+    --string: #b78a52; --bg: #1d1a15; --line: #7b6748;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+}
+h1, h2, h3 { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", serif; }
+h2 { margin: 0 0 12px; font-size: 1.3rem; }
+h3 { margin: 0 0 10px; font-size: 1.1rem; }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; max-width: 1100px; margin: auto; }
+.brand { margin: 0; flex: 1; max-width: 860px; display: flex; align-items: center; gap: 18px;
+  background: linear-gradient(135deg, #fffdf8, #fbf3e2); border: 1px solid rgba(183,125,28,.45); border-radius: 22px; padding: 10px 16px; }
+.banner-pic { flex: 1; min-width: 0; }
+.banner { display: block; width: 100%; height: auto; }
+/* Emblem: vector zodiac wheel turns clockwise; centre chart and palm leaves stay still */
+.emblem-stage { width: 165px; aspect-ratio: 400 / 412; flex: 0 0 auto; }
+.emblem-stage svg { display: block; width: 100%; height: 100%; }
+.logo { width: 132px; height: 132px; }
+.brand-name { font-family: "Cinzel", "Noto Serif", serif; font-size: 3.6rem; font-weight: 800; letter-spacing: 5px; line-height: 1;
+  padding-bottom: 6px; border-bottom: 2px solid var(--turmeric); }
+.brand-tamil { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", serif; font-weight: 700; color: var(--kumkum); font-size: 1.6rem; line-height: 1.3; margin-top: 4px; }
+.brand-ta { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", serif; font-weight: 700; color: var(--string); font-size: .95rem; }
+.brand-en { font-family: "Cinzel", serif; font-weight: 800; color: var(--string); font-size: .8rem; letter-spacing: 2px; }
+.lang { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 330px; }
+.lang button, .tabs button, .ghost {
+  background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px;
+  padding: 6px 14px; font: inherit; cursor: pointer;
+}
+.lang button.on, .tabs button.on { background: var(--turmeric); color: #fff; border-color: var(--turmeric); }
+.tabs { display: flex; gap: 8px; justify-content: center; padding: 6px 12px 14px; flex-wrap: wrap; }
+
+main { max-width: 1100px; margin: auto; padding: 0 16px 40px; }
+.panel { display: none; } .panel.on { display: block; }
+
+/* The leaf card: long rounded leaf, faint fibres, two string holes */
+.leaf-card {
+  position: relative; margin: 14px 0; padding: 22px 26px 22px 46px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, var(--fibre) 9px 10px),
+    linear-gradient(180deg, var(--leaf), var(--leaf-deep));
+  border-radius: var(--radius) / 40px;
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 30, .25);
+}
+.leaf-card::before, .leaf-card::after {
+  content: ""; position: absolute; left: 18px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--string);
+}
+.leaf-card::before { top: 26px; } .leaf-card::after { bottom: 26px; }
+
+label { display: block; margin: 8px 0; font-weight: 600; font-size: .95rem; }
+label span { display: block; margin-bottom: 4px; }
+input, select {
+  width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.55); color: var(--ink); font: inherit;
+}
+@media (prefers-color-scheme: dark) { input, select { background: rgba(0,0,0,.25); } }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row.small { grid-template-columns: 1fr 1fr 1.3fr; font-size: .9rem; }
+.place { position: relative; }
+.suggest { position: absolute; z-index: 5; left: 0; right: 0; list-style: none; margin: 2px 0 0; padding: 0;
+  background: var(--leaf); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.suggest:empty { display: none; }
+.suggest li { padding: 8px 12px; cursor: pointer; font-weight: 400; }
+.suggest li:hover, .suggest li.active { background: var(--leaf-deep); }
+.primary { margin-top: 12px; background: var(--kumkum); color: #fff; border: 0; border-radius: 999px;
+  padding: 12px 26px; font: inherit; font-weight: 600; cursor: pointer; }
+.err { color: var(--kumkum); }
+.muted { color: var(--ink-soft); }
+
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 18px; }
+.summary .k { font-size: .8rem; color: var(--ink-soft); }
+.summary .v { font-weight: 600; }
+.summary .title { grid-column: 1 / -1; font-family: "Noto Serif Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", serif; font-size: 1.3rem; font-weight: 700; }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .charts, .row, .row.small { grid-template-columns: 1fr; } }
+
+/* South Indian chart */
+.chart { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, minmax(64px, auto));
+  border: 1.5px solid var(--ink); aspect-ratio: 1; }
+.cell { border: 1px solid var(--line); padding: 5px 6px 18px; font-size: 1.25rem; line-height: 1.35; position: relative; }
+.cell .sign { position: absolute; right: 5px; bottom: 3px; font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+.cell .p { display: inline-block; margin-right: 6px; font-weight: 700; }
+.cell .p.lagna { color: var(--kumkum); }
+.center { grid-column: 2 / 4; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; border: 1px solid var(--line); font-family: "Noto Serif Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", serif; }
+.center b { font-size: 1.45rem; }
+.center small { font-size: .95rem; font-weight: 600; }
+.center small { color: var(--ink-soft); }
+@media (max-width: 420px) { .cell { font-size: 1.02rem; padding: 4px 4px 16px; } .cell .sign { font-size: .72rem; } }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--ink-soft); font-weight: 600; }
+
+/* Dasa bundle */
+details.dasa { border-top: 1px solid var(--line); padding: 8px 0; }
+details.dasa summary { cursor: pointer; display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+details.dasa.now summary { color: var(--kumkum); }
+details.dasa p { margin: 6px 0 8px; }
+.bhukti { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: .9rem; padding: 4px 0 4px 14px; border-left: 2px solid var(--turmeric); margin: 4px 0; }
+.bhukti.now { background: rgba(158, 27, 27, .08); }
+.badge { font-size: .72rem; background: var(--kumkum); color: #fff; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+.disclaimer { font-size: .85rem; color: var(--ink-soft); text-align: center; }
+
+/* Panchangam */
+.city-row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.city-row select, .city-row input { width: auto; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 22px; }
+.pgrid .k { font-size: .8rem; color: var(--ink-soft); }
+.pgrid .v { font-weight: 600; }
+.warn .v { color: var(--kumkum); }
+.fest { margin-top: 10px; font-weight: 700; color: var(--turmeric); }
+
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.month .hd { text-align: center; font-size: .8rem; color: var(--ink-soft); font-weight: 600; }
+.month .day { min-height: 96px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; font-size: .72rem; line-height: 1.35; }
+.month .day .n { font-size: 1.05rem; font-weight: 700; }
+.month .day .td { float: right; color: var(--turmeric); font-weight: 600; }
+.month .day .f { color: var(--kumkum); font-weight: 600; }
+.month .today { outline: 2px solid var(--kumkum); }
+@media (max-width: 760px) { .month .day { min-height: 70px; font-size: .62rem; } .month .day .rk { display: none; } }
+
+footer { text-align: center; font-size: .8rem; color: var(--ink-soft); padding: 20px; }
+footer a { color: inherit; }
+@media print { .top .lang, .tabs, form, footer, .ghost { display: none !important; } .leaf-card { break-inside: avoid; } }
+@media (max-width: 760px) {
+  .leaf-card { padding: 18px 14px 18px 30px; }
+  .leaf-card::before, .leaf-card::after { left: 10px; width: 8px; height: 8px; }
+  .top { padding: 12px; flex-wrap: wrap; gap: 8px; }
+  .brand { flex-basis: 100%; gap: 10px; padding: 8px 10px; }
+  .emblem-stage { width: 78px; }
+  .brand-name { font-size: 2.4rem; letter-spacing: 3px; }
+  .brand-tamil { font-size: 1.15rem; }
+  .brand-ta { font-size: .74rem; } .brand-en { font-size: .52rem; letter-spacing: .5px; }
+}
+
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+fieldset.person { border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+fieldset.person legend { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", serif; font-weight: 700; padding: 0 6px; color: var(--kumkum); }
+.small { font-size: .82rem; margin: 6px 0 0; }
+.score { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.score .big { font-family: "Cinzel", serif; font-size: 2.6rem; font-weight: 800; color: var(--kumkum); }
+.ok { color: #2f6b2f; } .mid { color: var(--turmeric); } .bad { color: var(--kumkum); }
+@media (prefers-color-scheme: dark) { .ok { color: #8fd18f; } }
+.letters { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.letters span { border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; font-weight: 600; text-align: center; min-width: 30px; }
+.letters small { display: block; color: var(--ink-soft); font-weight: 400; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+
+/* On-screen letter keyboard */
+.kb-field { display: flex; gap: 6px; align-items: stretch; }
+.kb-field input { flex: 1; min-width: 0; }
+.kb-toggle { flex: 0 0 auto; width: 46px; border-radius: 10px; border: 1px solid rgba(140,90,20,.45);
+  background: #fff8e8; color: #7a1d14; font-size: 22px; cursor: pointer; }
+.kb-toggle.on, .kb-toggle:hover { background: #7a1d14; color: #ffe7a0; }
+.kb-panel { margin: 6px 0 12px; padding: 10px; border-radius: 14px; background: #3b0d0a;
+  box-shadow: 0 6px 18px rgba(60,20,5,.3); display: grid; gap: 6px; }
+.kb-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.kb-tabs button { border: 1px solid #b47d1c; background: transparent; color: #ffe7a0; border-radius: 999px;
+  padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.kb-tabs button.on { background: #d99a20; color: #3b0d0a; }
+.kb-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.kb-key { min-width: 42px; height: 44px; padding: 0 8px; border: 0; border-radius: 9px; cursor: pointer;
+  background: linear-gradient(#fff6dc, #f1dca6); color: #3b0d0a; font-size: 20px;
+  font-family: "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Devanagari", sans-serif;
+  box-shadow: 0 2px 0 #a7741b; }
+.kb-key:active { transform: translateY(2px); box-shadow: none; }
+.kb-key.mark { color: #8a1f15; }
+.kb-key.wide { flex: 1; font-size: 15px; }
+.kb-ctl .kb-key { font-size: 15px; }
+@media (max-width: 600px) { .kb-key { min-width: 36px; height: 42px; font-size: 18px; padding: 0 5px; } }
+
+/* Next 30 years forecast */
+.fc-dasa { margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--turmeric); }
+.fc-item { padding: 10px 12px; margin: 6px 0; border-radius: 10px; background: rgba(217,154,32,.08); border-left: 4px solid var(--turmeric); }
+.fc-item.now { background: rgba(158,27,27,.10); border-left-color: #9b1c18; }
+.fc-when { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
+.fc-when span:last-child { white-space: nowrap; opacity: .8; font-size: 14px; }
+.fc-item p { margin: 6px 0 0; line-height: 1.6; }
+.bh-text { grid-column: 1 / -1; opacity: .8; font-size: 13.5px; line-height: 1.5; }
+.fc-dasa small { font-weight: 400; opacity: .75; margin-left: 6px; }
+.fc-dasa-text { margin: 0 0 8px; line-height: 1.6; }
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 8px; margin: 8px 0 4px; }
+.area { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.35); border: 1px solid rgba(185,122,11,.25); }
+.area .k { font-weight: 700; font-size: 14px; color: var(--kumkum, #9b1c18); }
+.area p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; }
+.area-remedy { background: rgba(217,154,32,.15); }
+.fc-item details summary, .dasa-areas summary { cursor: pointer; font-weight: 600; margin-top: 6px; color: var(--kumkum, #9b1c18); }
