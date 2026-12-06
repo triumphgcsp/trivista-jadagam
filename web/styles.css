@@ -321,3 +321,10 @@ details.stotra summary { cursor: pointer; font-weight: 700; color: var(--kumkum)
 .k-lines, .g-lines { font-size: 1.2rem; line-height: 1.8; font-weight: 700; color: var(--kumkum); margin: 6px 0; }
 .kural p, .gverse p { margin: 6px 0; }
 #books .leaf-card { margin-bottom: 12px; }
+
+/* Sivan tab */
+.sp-lines { line-height: 1.9; padding-left: 2.2em; } .sp-lines li::marker { color: var(--ink-soft); font-size: .75em; }
+details.temple { border-bottom: 1px dashed var(--line); padding: 6px 0; } details.temple summary { cursor: pointer; }
+details.temple > div { margin: 3px 0 3px 1em; }
+#tm-q { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.tm-q { width: 100%; box-sizing: border-box; margin: 6px 0; }

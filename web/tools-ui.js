@@ -64,7 +64,7 @@
       <div class="leaf-card tool"><h3>${x.counter}</h3>
         <button class="japa" id="japa-btn"><span id="japa-n">${c.n}</span><small>/ <span id="japa-t">${c.target}</span></small></button>
         <p class="muted">${x.rounds}: <b id="japa-r">${c.rounds}</b></p>
-        <div class="row small"><label>${x.target}<select id="japa-target">${[27, 54, 108, 1008].map((v) => `<option ${v === c.target ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+        <div class="row small"><label>${x.target}<select id="japa-target">${[5, 11, 27, 54, 108, 1008].map((v) => `<option ${v === c.target ? "selected" : ""}>${v}</option>`).join("")}</select></label>
           <button class="ghost" id="japa-reset">${x.reset}</button></div></div>
       <div class="leaf-card tool"><h3>${x.remind}</h3>
         <div class="row small"><label>${x.r_title}<input id="rm-title" maxlength="80"></label><label>${x.r_when}<input id="rm-when" type="datetime-local"></label></div>
