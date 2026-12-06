@@ -28,7 +28,7 @@ export class ApiError extends Error {
 
 export async function init(tables) {
   if (swe) return;
-  T = tables || await fetch(new URL("data/tables.json", import.meta.url)).then((r) => r.json());
+  T = tables || await fetch(new URL("data/tables.json" + new URL(import.meta.url).search, import.meta.url)).then((r) => r.json());
   const s = new SwissEph();
   await s.initSwissEph();
   swe = s;

@@ -234,3 +234,13 @@ fieldset.person legend { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "N
 .dosham-note { font-size: .85rem; color: #7a3b12; background: #fff3dc; border: 1px dashed #d9a441; border-radius: 8px; padding: .45rem .7rem; margin: .6rem 0 0; }
 
 html, body { overflow-x: hidden; max-width: 100%; }
+
+/* Phones: language and section buttons in compact rows that scroll sideways */
+@media (max-width: 600px) {
+  .lang { max-width: none; width: 100%; justify-content: center; gap: 5px; }
+  .lang button { padding: 4px 10px; font-size: .85rem; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 6px; padding: 4px 10px 10px;
+          scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 0 0 auto; padding: 6px 12px; font-size: .9rem; white-space: nowrap; }
+}
