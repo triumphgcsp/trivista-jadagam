@@ -31,14 +31,14 @@ for (const b of births) for (const lang of langs) {
   const py = await post("/api/chart", { ...b, lang });
   await cmp(`chart ${b.name} ${lang}`, py, E.buildChart({ ...b, lang }));
 }
-for (const lang of langs) {
+for (const lang of ["ta", "en"]) {  // other languages use regional calendars (browser only)
   for (const [d, lat, lon] of [["2026-12-06", 13.0827, 80.2707], ["2026-04-14", 11.6643, 78.146], ["2025-01-14", 9.9252, 78.1198], ["2024-08-02", 10.79, 78.7]]) {
     const q = `date=${d}&lat=${lat}&lon=${lon}&tz=Asia/Kolkata&lang=${lang}`;
     await cmp(`panchang ${d} ${lang}`, await get(`/api/panchang?${q}`), E.panchangDay({ date: d, lat, lon, tz: "Asia/Kolkata", lang }));
   }
   await cmp(`panchang today ${lang}`, await get(`/api/panchang?lang=${lang}`), E.panchangDay({ lang }));
 }
-for (const [y, m, lang] of [[2026, 12, "ta"], [2027, 1, "en"], [2026, 4, "hi"], [2025, 7, "ml"]]) {
+for (const [y, m, lang] of [[2026, 12, "ta"], [2027, 1, "en"], [2026, 4, "ta"], [2025, 7, "en"]]) {
   await cmp(`month ${y}-${m} ${lang}`, await get(`/api/month?year=${y}&month=${m}&lang=${lang}`), E.panchangMonth({ year: y, month: m, lang }));
 }
 for (let g = 0; g < 27; g += 2) for (let b = 0; b < 27; b += 3) {

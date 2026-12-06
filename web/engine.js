@@ -351,12 +351,50 @@ function endTime(fn, jd, span, maxDays = 1.5) {
   }
   return hi;
 }
-const signAtSunset = (day, tz, lat, lon) => Math.floor(sidereal(sunTimes(day, tz, lat, lon)[1], "sun")[0] / 30);
-function tamilMonthDay(day, tz, lat, lon) {
-  const sign = signAtSunset(day, tz, lat, lon);
+// Sun's sign at a point of the civil day: frac 1 = sunset (Tamil rule), 0.6 = 3/5 of daytime (Kerala rule).
+function signAt(day, tz, lat, lon, frac = 1) {
+  const [sr, ss] = sunTimes(day, tz, lat, lon);
+  return Math.floor(sidereal(sr + frac * (ss - sr), "sun")[0] / 30);
+}
+function solarMonthDay(day, tz, lat, lon, frac = 1) {
+  const sign = signAt(day, tz, lat, lon, frac);
   let n = 1, probe = addDays(day.y, day.m, day.d, -1);
-  while (signAtSunset(probe, tz, lat, lon) === sign && n < 33) { n += 1; probe = addDays(probe.y, probe.m, probe.d, -1); }
+  while (signAt(probe, tz, lat, lon, frac) === sign && n < 33) { n += 1; probe = addDays(probe.y, probe.m, probe.d, -1); }
   return [sign, n];
+}
+const tamilMonthDay = (day, tz, lat, lon) => solarMonthDay(day, tz, lat, lon, 1);
+
+// New moon nearest to a guess (elongation 0), by Newton steps on the Moon-Sun elongation.
+function newMoonNear(t) {
+  for (let i = 0; i < 8; i++) {
+    let d = elong(t);
+    if (d > 180) d -= 360;
+    t -= d / 12.19;
+    if (Math.abs(d) < 1e-7) break;
+  }
+  return t;
+}
+// Amanta lunar month for a moment: 0 = Chaitra. Named by the Sun's sign at the new moon that
+// begins it; Adhika when the Sun does not change sign before the next new moon.
+function lunarMonth(jd) {
+  let nm0 = newMoonNear(jd - elong(jd) / 12.19);
+  if (nm0 > jd) nm0 = newMoonNear(nm0 - 29.53);
+  let nm1 = newMoonNear(nm0 + 29.53);
+  if (nm1 <= jd) { nm0 = nm1; nm1 = newMoonNear(nm0 + 29.53); }
+  const s0 = Math.floor(sidereal(nm0, "sun")[0] / 30), s1 = Math.floor(sidereal(nm1, "sun")[0] / 30);
+  return { masa: (s0 + 1) % 12, adhika: s0 === s1 };
+}
+const REGION = { ta: "tamil", en: "tamil", te: "amanta", kn: "amanta", ml: "kerala", hi: "purnimanta" };
+const solarFrac = (lang) => (REGION[lang] === "kerala" ? 0.6 : 1);
+
+function dayTimes(day, tz, lat, lon) {
+  const [sr, ss, nsr] = sunTimes(day, tz, lat, lon);
+  return { sunrise_jd: sr, sunset_jd: ss, next_sunrise_jd: nsr };
+}
+function attachPrev(p, day, tz, lat, lon) {
+  const d1 = addDays(day.y, day.m, day.d, -1), d2 = addDays(day.y, day.m, day.d, -2);
+  p.prev = dayTimes(d1, tz, lat, lon);
+  p.prev.prev = dayTimes(d2, tz, lat, lon);
 }
 function daily(day, tz, lat, lon, withTamil = true) {
   const [sunrise, sunset, nextSunrise] = sunTimes(day, tz, lat, lon);
@@ -372,21 +410,79 @@ function daily(day, tz, lat, lon, withTamil = true) {
     yoga: Math.floor(yogaLon(sunrise) / NAK_SPAN), yoga_end: ms(endTime(yogaLon, sunrise, NAK_SPAN)),
     karana: Math.floor(e / 6),
     rahu_kalam: win(RAHU_PART[wd]), yamagandam: win(YAMA_PART[wd]), kuligai: win(KULIGAI_PART[wd]),
-    next_sunrise: ms(nextSunrise),
+    next_sunrise: ms(nextSunrise), sunrise_jd: sunrise, sunset_jd: sunset, next_sunrise_jd: nextSunrise,
   };
-  if (withTamil) [out.tamil_month, out.tamil_day] = tamilMonthDay(day, tz, lat, lon);
+  if (withTamil) [out.tamil_month, out.tamil_day] = solarMonthDay(day, tz, lat, lon, withTamil === true ? 1 : withTamil);
   return out;
 }
-function festivalsFor(p) {
+function festivalsFor(p, region = "tamil", lunar = null) {
   const k = [], t = p.tithi, m = p.tamil_month, d = p.tamil_day;
   if (t === 14) k.push("pournami");
   if (t === 29) k.push("amavasai");
   if (t === 10 || t === 25) k.push("ekadasi");
-  if (t === 5) k.push("sashti");
-  if (m === 0 && d === 1) k.push("tamil_new_year");
-  if (m === 9 && d === 1) k.push("thai_pongal");
-  if (m === 3 && d === 18) k.push("aadi_perukku");
-  if (m === 7 && p.nakshatra === 2) k.push("karthigai_deepam");
+  if (region === "tamil") {
+    if (t === 5) k.push("sashti");
+    if (m === 0 && d === 1) k.push("tamil_new_year");
+    if (m === 9 && d === 1) k.push("thai_pongal");
+    if (m === 3 && d === 18) k.push("aadi_perukku");
+    if (m === 7 && p.nakshatra === 2) k.push("karthigai_deepam");
+    return k;
+  }
+  // Lunar festivals follow the tithi that holds at the time of day the observance needs
+  // (midday, afternoon, evening, midnight...). When it holds on two days, the first is taken.
+  const prev = p.prev;
+  const kala = (q, kind) => {
+    const sr = q.sunrise_jd, ss = q.sunset_jd;
+    return { sunrise: sr, arunodaya: sr - 0.06, madhyahna: sr + 0.5 * (ss - sr), aparahna: sr + 0.7 * (ss - sr),
+             pradosha: ss + 0.06, nishita: (ss + q.next_sunrise_jd) / 2 }[kind];
+  };
+  const state = (q, kind) => {
+    q._kala ??= {};
+    if (!q._kala[kind]) {
+      const jd = kala(q, kind), lm = lunarMonth(jd);
+      q._kala[kind] = { t: Math.floor(elong(jd) / 12), L: lm.adhika ? -1 : lm.masa };
+    }
+    return q._kala[kind];
+  };
+  const hit = (q, mm, tt, kind) => { const st = state(q, kind); return st.L === mm && st.t === tt; };
+  const on = (mm, tt, kind) => hit(p, mm, tt, kind) && !(prev && hit(prev, mm, tt, kind));
+  // Pratipada at sunrise, or skipped entirely between this sunrise and the next.
+  const pratipada = (mm) => {
+    const a = state(p, "sunrise");
+    if (a.t === 0) return a.L === mm;
+    if (a.t !== 29) return false;
+    const jd = p.next_sunrise_jd, lm = lunarMonth(jd);
+    return Math.floor(elong(jd) / 12) === 1 && !lm.adhika && lm.masa === mm;
+  };
+  if (region === "amanta") {
+    if (pratipada(0)) k.push("ugadi");
+    if (on(0, 8, "madhyahna")) k.push("sri_rama_navami");
+    if (on(5, 3, "madhyahna")) k.push("vinayaka_chavithi");
+    if (on(6, 9, "aparahna")) k.push("dasara");
+    if (on(6, 28, "arunodaya")) k.push("naraka_chaturdashi");
+    if (on(6, 29, "pradosha")) k.push("deepavali");
+    if (on(10, 28, "nishita")) k.push("maha_shivaratri");
+    if (m === 9 && d === 1) k.push("makara_sankranti");
+  } else if (region === "purnimanta") {
+    if (on(0, 8, "madhyahna")) k.push("ram_navami");
+    if (on(4, 14, "sunrise")) k.push("raksha_bandhan");
+    if (on(4, 22, "nishita")) k.push("janmashtami");
+    if (on(5, 3, "madhyahna")) k.push("ganesh_chaturthi");
+    if (pratipada(6)) k.push("navratri");
+    if (on(6, 9, "aparahna")) k.push("dussehra");
+    if (on(6, 29, "pradosha")) k.push("diwali");
+    if (on(10, 28, "nishita")) k.push("maha_shivaratri");
+    if (on(11, 14, "sunrise")) k.push("holika_dahan");
+    if (prev && hit(prev, 11, 14, "sunrise") && !(prev.prev && hit(prev.prev, 11, 14, "sunrise"))) k.push("holi");
+    if (m === 9 && d === 1) k.push("makar_sankranti");
+  } else if (region === "kerala") {
+    if (m === 0 && d === 1) k.push("vishu");
+    if (m === 4 && d === 1) k.push("ml_new_year");
+    if (m === 4 && p.nakshatra === 21) k.push("onam");
+    if (m === 9 && d === 1) k.push("makaravilakku");
+    if (on(10, 28, "nishita")) k.push("sivaratri");
+    if (on(6, 28, "arunodaya")) k.push("deepavali");
+  }
   return k;
 }
 function panchangJson(p, lang, tz) {
@@ -399,11 +495,23 @@ function panchangJson(p, lang, tz) {
     nakshatra: N("NAKSHATRA", lang)[p.nakshatra], nakshatra_end: dayHm(p.nakshatra_end, tz),
     yoga: N("YOGA", lang)[p.yoga], karana: karanaName(p.karana, lang),
     rahu_kalam: rng(p.rahu_kalam), yamagandam: rng(p.yamagandam), kuligai: rng(p.kuligai),
-    festivals: festivalsFor(p).map((k) => T.festival[lang][k]),
   };
+  const region = REGION[lang] || "tamil";
+  const lunar = region === "amanta" || region === "purnimanta" || region === "kerala" ? lunarMonth(p.sunrise_jd) : null;
+  out.festivals = festivalsFor(p, region, lunar).map((k) => (T.regional.festival[lang] || {})[k] ?? T.festival[lang][k]);
   if (p.tamil_month !== undefined) {
-    out.tamil_month = N("TAMIL_MONTH", lang)[p.tamil_month];
-    out.tamil_day = p.tamil_day;
+    if (region === "tamil") {
+      out.tamil_month = N("TAMIL_MONTH", lang)[p.tamil_month];
+      out.tamil_day = p.tamil_day;
+    } else if (region === "kerala") {
+      out.tamil_month = N("RASI", lang)[p.tamil_month];
+      out.tamil_day = p.tamil_day;
+    } else {
+      const krishna = t >= 15;
+      const masa = region === "purnimanta" && krishna ? (lunar.masa + 1) % 12 : lunar.masa;
+      out.tamil_month = (lunar.adhika ? T.regional.adhika[lang] : "") + T.regional.lunar_month[lang][masa];
+      out.tamil_day = `${T.regional.paksha_short[lang][krishna ? 1 : 0]} ${(t % 15) + 1}`;
+    }
   }
   return out;
 }
@@ -413,7 +521,10 @@ export function panchangDay(q, nowMs = Date.now()) {
   const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata";
   checkTz(tz);
   const day = q.date ? parseDate(q.date) : tzParts(nowMs, tz);
-  return panchangJson(daily({ y: day.y, m: day.m, d: day.d }, tz, num(q.lat, 13.0827), num(q.lon, 80.2707)), lang, tz);
+  const dd = { y: day.y, m: day.m, d: day.d }, lat = num(q.lat, 13.0827), lon = num(q.lon, 80.2707);
+  const p = daily(dd, tz, lat, lon, solarFrac(lang));
+  if ((REGION[lang] || "tamil") !== "tamil") attachPrev(p, dd, tz, lat, lon);
+  return panchangJson(p, lang, tz);
 }
 
 export function panchangMonth(q) {
@@ -422,14 +533,20 @@ export function panchangMonth(q) {
   const year = +q.year, month = +q.month, lat = num(q.lat, 13.0827), lon = num(q.lon, 80.2707);
   if (!(month >= 1 && month <= 12 && year >= 1900 && year <= 2100)) throw new ApiError(400, "Out of range");
   const first = { y: year, m: month, d: 1 };
-  let [tm, td] = tamilMonthDay(first, tz, lat, lon);
+  const frac = solarFrac(lang);
+  let [tm, td] = solarMonthDay(first, tz, lat, lon, frac);
   const nDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const days = [];
+  let prevDay = null;
   for (let i = 0; i < nDays; i++) {
     const d = addDays(year, month, 1, i);
     const p = daily(d, tz, lat, lon, false);
+    if ((REGION[lang] || "tamil") !== "tamil") {
+      if (i === 0) attachPrev(p, d, tz, lat, lon); else p.prev = prevDay;
+    }
+    prevDay = p;
     if (i > 0) {
-      const sign = signAtSunset(d, tz, lat, lon);
+      const sign = signAt(d, tz, lat, lon, frac);
       if (sign !== tm) { tm = sign; td = 1; } else td += 1;
     }
     p.tamil_month = tm; p.tamil_day = td;

@@ -71,3 +71,7 @@ After changing any prediction text in `engine/*.py`, run `python tools/export_ta
 browser copy (`web/data/tables.json`) is updated, then copy `web/` to the `gh-pages` branch again.
 To check the browser engine against the Python one, start the API on port 8000 and run
 `node --experimental-default-type=module tests/parity.mjs`.
+
+Regional calendars (Telugu and Kannada amanta lunar, Hindi purnimanta lunar, Malayalam Kollam solar) are
+calculated only in `web/engine.js`; their names and festivals are in `engine/regional.py`. The Python API
+keeps the Tamil calendar for every language.

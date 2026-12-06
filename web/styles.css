@@ -134,14 +134,25 @@ details.dasa p { margin: 6px 0 8px; }
 .warn .v { color: var(--kumkum); }
 .fest { margin-top: 10px; font-weight: 700; color: var(--turmeric); }
 
-.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .month .hd { text-align: center; font-size: .8rem; color: var(--ink-soft); font-weight: 600; }
-.month .day { min-height: 96px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; font-size: .72rem; line-height: 1.35; }
+.month .day { min-width: 0; overflow: hidden; overflow-wrap: break-word; cursor: pointer; min-height: 96px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; font-size: .72rem; line-height: 1.35; }
 .month .day .n { font-size: 1.05rem; font-weight: 700; }
 .month .day .td { float: right; color: var(--turmeric); font-weight: 600; }
 .month .day .f { color: var(--kumkum); font-weight: 600; }
 .month .today { outline: 2px solid var(--kumkum); }
-@media (max-width: 760px) { .month .day { min-height: 70px; font-size: .62rem; } .month .day .rk { display: none; } }
+@media (max-width: 760px) {
+  .month { gap: 3px; }
+  .month .day { min-height: 52px; padding: 3px 2px; border-radius: 8px; text-align: center; position: relative; }
+  .month .day .n { display: block; font-size: 1rem; }
+  .month .day .td { float: none; display: block; font-size: .62rem; white-space: nowrap; }
+  .month .day .tm, .month .day .ti, .month .day .nk, .month .day .rk, .month .day .f { display: none; }
+  .month .day.has-f::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--kumkum); }
+  .month .hd { font-size: .66rem; }
+}
+.month .day.sel { background: rgba(255,240,205,.95); box-shadow: 0 0 0 2px var(--turmeric) inset; }
+.day-detail { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,250,235,.85); line-height: 1.6; }
+.day-detail .f { color: var(--kumkum); font-weight: 700; }
 
 footer { text-align: center; font-size: .8rem; color: var(--ink-soft); padding: 20px; }
 footer a { color: inherit; }
@@ -221,3 +232,5 @@ fieldset.person legend { font-family: "Noto Serif Tamil", "Noto Sans Telugu", "N
 .dosham-present { border-left-color: #a3221b; } .dosham-present .dosham-badge { background: #f6d5cf; color: #8a1c15; }
 .dosham-cancelled { border-left-color: #c98a12; } .dosham-cancelled .dosham-badge { background: #f7e6bf; color: #7a5208; }
 .dosham-note { font-size: .85rem; color: #7a3b12; background: #fff3dc; border: 1px dashed #d9a441; border-radius: 8px; padding: .45rem .7rem; margin: .6rem 0 0; }
+
+html, body { overflow-x: hidden; max-width: 100%; }
