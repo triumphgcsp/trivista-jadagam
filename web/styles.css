@@ -328,3 +328,4 @@ details.temple { border-bottom: 1px dashed var(--line); padding: 6px 0; } detail
 details.temple > div { margin: 3px 0 3px 1em; }
 #tm-q { width: 100%; box-sizing: border-box; margin: 6px 0; }
 .tm-q { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.mtemples li { margin: 6px 0; } .kv-text { line-height: 1.9; } .kv-text h4 { color: var(--kumkum); }

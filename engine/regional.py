@@ -103,9 +103,11 @@ VASTHU_NAAL = {0: 10, 1: 21, 3: 11, 4: 6, 6: 11, 7: 8, 9: 12, 10: 22}
 
 FESTIVAL_EXTRA = {
     "ta": {"pradosham": "பிரதோஷம்", "sankatahara": "சங்கடஹர சதுர்த்தி", "masa_sivaratri": "மாத சிவராத்திரி",
-           "karthigai": "கார்த்திகை விரதம்", "kari_naal": "கரி நாள்", "vasthu_naal": "வாஸ்து நாள்"},
+           "karthigai": "கார்த்திகை விரதம்", "kari_naal": "கரி நாள்", "vasthu_naal": "வாஸ்து நாள்",
+           "thaipusam": "தைப்பூசம்", "panguni_uthiram": "பங்குனி உத்திரம்", "vaikasi_visakam": "வைகாசி விசாகம்", "skanda_sashti": "கந்த சஷ்டி (சூரசம்ஹாரம்)", "aadi_krithigai": "ஆடிக் கிருத்திகை"},
     "en": {"pradosham": "Pradosham", "sankatahara": "Sankatahara Chaturthi", "masa_sivaratri": "Masa Sivaratri",
-           "karthigai": "Karthigai fast", "kari_naal": "Kari naal", "vasthu_naal": "Vasthu naal"},
+           "karthigai": "Karthigai fast", "kari_naal": "Kari naal", "vasthu_naal": "Vasthu naal",
+           "thaipusam": "Thaipusam", "panguni_uthiram": "Panguni Uthiram", "vaikasi_visakam": "Vaikasi Visakam", "skanda_sashti": "Skanda Sashti (Soorasamharam)", "aadi_krithigai": "Aadi Krithigai"},
     "te": {"pradosham": "ప్రదోషం", "sankatahara": "సంకష్టహర చతుర్థి", "masa_sivaratri": "మాస శివరాత్రి"},
     "kn": {"pradosham": "ಪ್ರದೋಷ", "sankatahara": "ಸಂಕಷ್ಟಹರ ಚತುರ್ಥಿ", "masa_sivaratri": "ಮಾಸ ಶಿವರಾತ್ರಿ"},
     "ml": {"pradosham": "പ്രദോഷം", "sankatahara": "സങ്കഷ്ടി ചതുർത്ഥി", "masa_sivaratri": "മാസ ശിവരാത്രി"},
