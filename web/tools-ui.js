@@ -53,6 +53,24 @@
   };
   for (const l of Object.keys(T)) T[l].tab_tools = (TX[l] || TX.en).tab;
   const X = () => TX[lang] || TX.en;
+  const TT = {   // My Tithi card
+    head: ["திதி நினைவு (திவசம்)", "My Tithi (yearly thevasam)", "తిథి స్మరణ (ఆబ్దీకం)", "ತಿಥಿ ಸ್ಮರಣೆ (ವಾರ್ಷಿಕ ಶ್ರಾದ್ಧ)", "തിഥി ഓർമ്മ (ശ്രാദ്ധം)", "तिथि स्मरण (वार्षिक श्राद्ध)"],
+    help: ["மறைந்தவரின் பெயர், மறைந்த தேதி (நேரம் தெரிந்தால்) கொடுங்கள். ஒவ்வொரு ஆண்டும் அதே தமிழ் மாதத்தில் அதே திதி வரும் நாளைக் காட்டும்.",
+      "Enter the name and the date of passing (and the time, if known). It shows the day each year with the same tithi in the same Tamil month.",
+      "పేరు, మరణించిన తేదీ (సమయం తెలిస్తే) ఇవ్వండి. ప్రతి సంవత్సరం అదే తమిళ మాసంలో అదే తిథి వచ్చే రోజు చూపిస్తుంది.",
+      "ಹೆಸರು, ನಿಧನದ ದಿನಾಂಕ (ಸಮಯ ಗೊತ್ತಿದ್ದರೆ) ನೀಡಿ. ಪ್ರತಿ ವರ್ಷ ಅದೇ ತಮಿಳು ಮಾಸದಲ್ಲಿ ಅದೇ ತಿಥಿ ಬರುವ ದಿನ ತೋರಿಸುತ್ತದೆ.",
+      "പേരും മരണ തീയതിയും (സമയം അറിയാമെങ്കിൽ) നൽകുക. ഓരോ വർഷവും അതേ തമിഴ് മാസത്തിൽ അതേ തിഥി വരുന്ന ദിവസം കാണിക്കും.",
+      "नाम और देहांत की तारीख (समय पता हो तो) दें। हर वर्ष उसी तमिल मास में वही तिथि वाला दिन दिखेगा।"],
+    name: ["பெயர்", "Name", "పేరు", "ಹೆಸರು", "പേര്", "नाम"],
+    date: ["மறைந்த தேதி", "Date of passing", "మరణించిన తేదీ", "ನಿಧನದ ದಿನಾಂಕ", "മരണ തീയതി", "देहांत की तारीख"],
+    time: ["நேரம் (தெரிந்தால்)", "Time (if known)", "సమయం (తెలిస్తే)", "ಸಮಯ (ಗೊತ್ತಿದ್ದರೆ)", "സമയം (അറിയാമെങ്കിൽ)", "समय (यदि पता हो)"],
+    next: ["அடுத்த திவசம்", "Next thevasam", "తదుపరి ఆబ్దీకం", "ಮುಂದಿನ ಶ್ರಾದ್ಧ", "അടുത്ത ശ്രാദ്ധം", "अगला श्राद्ध"],
+    rule: ["திதி மதிய (அபராஹ்ண) நேரப்படி கணக்கிடப்படுகிறது; உங்கள் குடும்ப வழக்கம் அல்லது புரோகிதரிடம் உறுதி செய்யவும்.",
+      "Uses the tithi in the afternoon (aparahna) and the Tamil solar month; please confirm with your family priest.",
+      "అపరాహ్ణ కాల తిథి, తమిళ సౌర మాసం ప్రకారం; మీ పురోహితునితో నిర్ధారించుకోండి.", "ಅಪರಾಹ್ಣ ಕಾಲದ ತಿಥಿ, ತಮಿಳು ಸೌರ ಮಾಸದಂತೆ; ನಿಮ್ಮ ಪುರೋಹಿತರೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿ.",
+      "അപരാഹ്ന സമയത്തെ തിഥി, തമിഴ് സൗരമാസം പ്രകാരം; നിങ്ങളുടെ പുരോഹിതനോട് ഉറപ്പാക്കുക.", "अपराह्न काल की तिथि और तमिल सौर मास के अनुसार; अपने पुरोहित से पुष्टि करें।"],
+  };
+  const tt = (k) => TT[k][Math.max(0, ["ta", "en", "te", "kn", "ml", "hi"].indexOf(lang))];
   const store = (k, v) => (v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v)));
   const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
   const root = $("#tools");
@@ -66,6 +84,10 @@
         <p class="muted">${x.rounds}: <b id="japa-r">${c.rounds}</b></p>
         <div class="row small"><label>${x.target}<select id="japa-target">${[5, 11, 27, 54, 108, 1008].map((v) => `<option ${v === c.target ? "selected" : ""}>${v}</option>`).join("")}</select></label>
           <button class="ghost" id="japa-reset">${x.reset}</button></div></div>
+      <div class="leaf-card tool"><h3>🪔 ${tt("head")}</h3><p class="muted small">${tt("help")}</p>
+        <div class="row small"><label>${tt("name")}<input id="tt-name" maxlength="60"></label><label>${tt("date")}<input id="tt-date" type="date"></label>
+          <label>${tt("time")}<input id="tt-time" type="time"></label></div>
+        <button class="primary" id="tt-add">${x.add}</button><ul class="rm-list" id="tt-list"></ul><p class="muted small">${tt("rule")}</p></div>
       <div class="leaf-card tool"><h3>${x.remind}</h3>
         <div class="row small"><label>${x.r_title}<input id="rm-title" maxlength="80"></label><label>${x.r_when}<input id="rm-when" type="datetime-local"></label></div>
         <button class="primary" id="rm-add">${x.add}</button><ul class="rm-list" id="rm-list"></ul></div>
@@ -128,6 +150,41 @@
       a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "reminder.ics"; a.click();
     };
     drawRm();
+    // My Tithi: entries stay on the phone; dates are worked out in the browser each time.
+    const ttList = () => store("my_tithi") || [];
+    const fmt = (iso) => new Date(iso + "T00:00:00").toLocaleDateString(lang === "en" ? "en-IN" : lang + "-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const city = () => (typeof cityParams === "function" ? cityParams() : "");
+    const drawTt = async () => {
+      const L = ttList(), box = $("#tt-list"); if (!box) return;
+      box.innerHTML = L.map((r, i) => `<li id="tt-${i}"><b>${esc(r.name)}</b> · <span class="muted small">${esc(r.date)}${r.time ? " " + esc(r.time) : ""}</span> …</li>`).join("");
+      const want = lang;
+      for (let i = 0; i < L.length; i++) {
+        const r = L[i];
+        const j = await fetch(`/api/tithi_year?date=${r.date}&time=${encodeURIComponent(r.time || "")}&${city()}`).then((x) => x.json()).catch(() => null);
+        const li = $("#tt-" + i); if (!li || want !== lang || !j || !j.next) continue;
+        const ti = j.tithi_index === 14 || j.tithi_index === 29 ? j.tithi : `${j.paksha} ${j.tithi}`;
+        r.next = j.next; r.label = `${j.month} · ${ti}`;
+        li.innerHTML = `<b>${esc(r.name)}</b> · ${esc(j.month)} ${esc(ti)}<br>${tt("next")}: <b>${esc(j.next.map(fmt).join(" · "))}</b>
+          <br><button class="ghost sm" data-tics="${i}">📅 ${x.ics}</button> <button class="ghost sm" data-tdel="${i}">${x.del}</button>`;
+      }
+      box.onclick = (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.tdel !== undefined) { const M = ttList(); M.splice(+b.dataset.tdel, 1); store("my_tithi", M); drawTt(); return; }
+        const r = L[+b.dataset.tics]; if (!r?.next) return;
+        const title = `${tt("head")}: ${r.name} (${r.label})`.replace(/[,;\\]/g, " ");
+        const ev = r.next.flatMap((d, k) => ["BEGIN:VEVENT", `UID:tithi-${d}-${k}-${Date.now()}@trivista`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+          `DTSTART;VALUE=DATE:${d.replace(/-/g, "")}`, `SUMMARY:${title}`, "BEGIN:VALARM", "TRIGGER:-P3D", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM",
+          "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM", "END:VEVENT"]);
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TRIVISTA//Tithi//EN", ...ev, "END:VCALENDAR"].join("\r\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "tithi.ics"; a.click();
+      };
+    };
+    $("#tt-add").onclick = () => {
+      const name = $("#tt-name").value.trim(), date = $("#tt-date").value, time = $("#tt-time").value;
+      if (!name || !date) return;
+      store("my_tithi", [...ttList(), { name, date, time }]); $("#tt-name").value = ""; drawTt();
+    };
+    drawTt();
     // Diary
     const diary = () => store("diary") || {};
     const loadDy = () => { $("#dy-text").value = diary()[$("#dy-date").value] || ""; $("#dy-ok").textContent = ""; };

@@ -862,6 +862,40 @@ export function numerology(q) {
   };
 }
 
+// ---------- yearly tithi (thevasam / sraddham) ----------
+// The tithi of a past day (at the given time, else at sunrise) and its Tamil solar month; then the day in each coming
+// year when that tithi holds at aparahna (afternoon) in that month. If it holds on two days of the month, the later
+// one is taken; if it never holds at aparahna, the day on which the tithi runs is taken.
+export function tithiYear(q) {
+  const lang = langOrDefault(q.lang || "ta"), tz = q.tz || "Asia/Kolkata";
+  checkTz(tz);
+  const lat = num(q.lat, 13.0827), lon = num(q.lon, 80.2707);
+  let day = parseDate(q.date);
+  let [sr] = sunTimes(day, tz, lat, lon), jd = sr;
+  const tm = /^(\d{1,2}):(\d{2})$/.exec(q.time || "");
+  if (tm) {
+    jd = jdFromMs(wallToUtc(day.y, day.m, day.d, +tm[1], +tm[2], 0, tz));
+    if (jd < sr) day = addDays(day.y, day.m, day.d, -1);   // before sunrise belongs to the previous Hindu day
+  }
+  const T0 = Math.floor(elong(jd) / 12), M = signAt(day, tz, lat, lon, 1);
+  const from = q.from ? parseDate(q.from) : tzParts(Date.now(), tz);
+  const runs = [];
+  let run = null;
+  for (let i = 0; i < 800 && runs.length < (+q.count || 2); i++) {
+    const d = addDays(from.y, from.m, from.d, i);
+    const [a, b, c] = sunTimes(d, tz, lat, lon);
+    const sign = Math.floor(sidereal(b, "sun")[0] / 30);
+    if (sign !== M) { if (run) { runs.push(run.pick || run.any); run = null; } continue; }
+    run ||= { pick: null, any: null };
+    const iso = isoDate(d);
+    if (Math.floor(elong(a + 0.7 * (b - a)) / 12) === T0) run.pick = iso;
+    const t1 = Math.floor(elong(a) / 12), t2 = Math.floor(elong(c) / 12);
+    if (!run.any && (t1 === T0 || t2 === T0 || mod(T0 - t1, 30) < mod(t2 - t1, 30))) run.any = iso;
+  }
+  return { tithi_index: T0, tithi: tithiName(T0, lang), paksha: N("PAKSHA", lang)[T0 < 15 ? 0 : 1], month_index: M,
+    month: N("TAMIL_MONTH", lang)[M], next: runs.filter(Boolean) };
+}
+
 // ---------- lists and places ----------
 export function lists(q) {
   const lang = langOrDefault(q.lang || "ta");
