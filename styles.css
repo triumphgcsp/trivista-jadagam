@@ -388,3 +388,10 @@ table.av th, table.av td { border: 1px solid var(--line); padding: 2px 4px; text
 .chat-form { display: flex; gap: 6px; } .chat-form input { flex: 1; min-width: 0; }
 .ai-top { display: block; width: 100%; margin: 10px 0; font-size: 1.05rem; padding: 12px; }
 .ai-top[hidden], #ai-btn[hidden] { display: none; }
+table.tara { border-collapse: collapse; width: 100%; font-size: .88rem; }
+table.tara th, table.tara td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+.tara-g td { background: #e3f1df; } .tara-c td { background: #f8dcd6; } .tara-m td { background: #f7ecd0; }
+.tara-now td { outline: 2px solid var(--kumkum); }
+table.tara { table-layout: fixed; } table.tara th:first-child, table.tara td:first-child { width: 2.4em; }
+table.tara td, table.tara th { overflow-wrap: anywhere; } table.tara .badge { white-space: normal; }
+table.tara th, table.tara td { white-space: normal; vertical-align: top; }
