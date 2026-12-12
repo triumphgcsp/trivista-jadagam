@@ -359,6 +359,42 @@ function blocks(segs, signs, gap) {
   return out;
 }
 
+const TARA = {
+  head: ["உங்கள் நட்சத்திரம் முதல் 27 நட்சத்திரங்கள் (தாரா பலம்)", "27 stars counted from your star (Tara Bala)", "మీ నక్షత్రం నుండి 27 నక్షత్రాలు (తారాబలం)", "ನಿಮ್ಮ ನಕ್ಷತ್ರದಿಂದ 27 ನಕ್ಷತ್ರಗಳು (ತಾರಾಬಲ)", "നിങ്ങളുടെ നക്ഷത്രം മുതൽ 27 നക്ഷത്രങ്ങൾ (താരാബലം)", "आपके नक्षत्र से 27 नक्षत्र (तारा बल)"],
+  cols: [["எண்", "நட்சத்திரம்", "ராசி", "தாரை", "பலன்"], ["No.", "Star", "Rasi", "Tara", "Effect"], ["సం.", "నక్షత్రం", "రాశి", "తార", "ఫలం"], ["ಸಂ.", "ನಕ್ಷತ್ರ", "ರಾಶಿ", "ತಾರೆ", "ಫಲ"], ["നം.", "നക്ഷത്രം", "രാശി", "താര", "ഫലം"], ["क्र.", "नक्षत्र", "राशि", "तारा", "फल"]],
+  names: [["ஜென்மம்", "சம்பத்து", "விபத்து", "க்ஷேமம்", "பிரத்யக்", "சாதகம்", "வதம் (நைதனம்)", "மைத்ரம்", "பரம மைத்ரம்"],
+    ["Janma", "Sampat", "Vipat", "Kshema", "Pratyak", "Sadhana", "Naidhana", "Mitra", "Parama Mitra"],
+    ["జన్మ", "సంపత్", "విపత్", "క్షేమ", "ప్రత్యక్", "సాధన", "నైధన", "మిత్ర", "పరమ మిత్ర"],
+    ["ಜನ್ಮ", "ಸಂಪತ್", "ವಿಪತ್", "ಕ್ಷೇಮ", "ಪ್ರತ್ಯಕ್", "ಸಾಧನ", "ನೈಧನ", "ಮಿತ್ರ", "ಪರಮ ಮಿತ್ರ"],
+    ["ജന്മം", "സമ്പത്ത്", "വിപത്ത്", "ക്ഷേമം", "പ്രത്യക്", "സാധകം", "നൈധനം", "മിത്രം", "പരമമിത്രം"],
+    ["जन्म", "संपत", "विपत", "क्षेम", "प्रत्यरि", "साधक", "वध (नैधन)", "मित्र", "अति मित्र"]],
+  effect: [["உங்கள் நட்சத்திரம்: கவனம்", "செல்வம்", "தடை, இழப்பு", "நலம்", "எதிர்ப்பு", "காரிய சித்தி", "ஆபத்து: தவிர்க்கவும்", "நட்பு", "மிக நல்லது"],
+    ["Your own star: take care", "Wealth", "Obstacles, loss", "Well-being", "Opposition", "Success in tasks", "Danger: avoid", "Friendship", "Very good"],
+    ["స్వనక్షత్రం: జాగ్రత్త", "ధనం", "అడ్డంకులు, నష్టం", "క్షేమం", "వ్యతిరేకత", "కార్యసిద్ధి", "ప్రమాదం: నివారించండి", "స్నేహం", "చాలా మంచిది"],
+    ["ಸ್ವನಕ್ಷತ್ರ: ಎಚ್ಚರ", "ಸಂಪತ್ತು", "ಅಡೆತಡೆ, ನಷ್ಟ", "ಕ್ಷೇಮ", "ವಿರೋಧ", "ಕಾರ್ಯಸಿದ್ಧಿ", "ಅಪಾಯ: ತಪ್ಪಿಸಿ", "ಸ್ನೇಹ", "ಬಹಳ ಒಳ್ಳೆಯದು"],
+    ["സ്വനക്ഷത്രം: ശ്രദ്ധ", "സമ്പത്ത്", "തടസ്സം, നഷ്ടം", "ക്ഷേമം", "എതിർപ്പ്", "കാര്യസിദ്ധി", "അപകടം: ഒഴിവാക്കുക", "സൗഹൃദം", "വളരെ നല്ലത്"],
+    ["जन्म नक्षत्र: सावधानी", "धन", "बाधा, हानि", "कुशल-क्षेम", "विरोध", "कार्य सिद्धि", "संकट: टालें", "मित्रता", "बहुत शुभ"]],
+  cycle: [["", "அனுஜென்மம்", "திரிஜென்மம்"], ["", "Anujanma", "Trijanma"], ["", "అనుజన్మ", "త్రిజన్మ"], ["", "ಅನುಜನ್ಮ", "ತ್ರಿಜನ್ಮ"], ["", "അനുജന്മം", "ത്രിജന്മം"], ["", "अनुजन्म", "त्रिजन्म"]],
+  now: ["இப்போது", "Now", "ఇప్పుడు", "ಈಗ", "ഇപ്പോൾ", "अभी"],
+  note: ["நாள் பார்க்க: அன்றைய (சந்திரன் உள்ள) நட்சத்திரம் பச்சை வரிசையில் இருந்தால் உங்களுக்கு நல்லது; சிவப்பு வரிசை (3, 5, 7-ஆம் தாரை) தவிர்க்கவும்.",
+    "To pick a day: if the day's star (where the Moon is) is in a green row, it suits you; avoid the red rows (3rd, 5th, 7th tara).",
+    "రోజు ఎంపికకు: ఆ రోజు నక్షత్రం ఆకుపచ్చ వరుసలో ఉంటే మీకు మంచిది; ఎరుపు వరుసలు (3, 5, 7 తారలు) వదిలేయండి.",
+    "ದಿನ ಆಯ್ಕೆಗೆ: ಆ ದಿನದ ನಕ್ಷತ್ರ ಹಸಿರು ಸಾಲಿನಲ್ಲಿದ್ದರೆ ನಿಮಗೆ ಒಳ್ಳೆಯದು; ಕೆಂಪು ಸಾಲುಗಳನ್ನು (3, 5, 7ನೇ ತಾರೆ) ತಪ್ಪಿಸಿ.",
+    "ദിവസം തിരഞ്ഞെടുക്കാൻ: അന്നത്തെ നക്ഷത്രം പച്ച വരിയിലാണെങ്കിൽ നിങ്ങൾക്ക് നല്ലത്; ചുവന്ന വരികൾ (3, 5, 7 താരകൾ) ഒഴിവാക്കുക.",
+    "दिन चुनने के लिए: उस दिन का नक्षत्र हरी पंक्ति में हो तो आपके लिए शुभ; लाल पंक्तियाँ (3, 5, 7वीं तारा) टालें।"],
+};
+function taraTable(c, lang, nowMs) {
+  const li = Math.max(0, XL.indexOf(lang)), NK = N("NAKSHATRA", lang), RS = N("RASI", lang);
+  const nowNak = Math.floor(sidereal(jdFromMs(nowMs), "moon")[0] / NAK_SPAN);
+  const rows = [];
+  for (let k = 0; k < 27; k++) {
+    const n = (c.nakshatra + k) % 27, t = k % 9, r1 = Math.floor((n * 4) / 9), r2 = Math.floor((n * 4 + 3) / 9);
+    rows.push({ count: k + 1, star: NK[n], rasi: r1 === r2 ? RS[r1] : `${RS[r1]} / ${RS[r2]}`, tara: TARA.names[li][t] + (t === 0 && k ? ` (${TARA.cycle[li][k / 9]})` : ""),
+      effect: TARA.effect[li][t], kind: t === 0 ? "m" : [2, 4, 6].includes(t) ? "c" : "g", now: n === nowNak });
+  }
+  return { title: TARA.head[li], cols: TARA.cols[li], now_label: TARA.now[li], note: TARA.note[li], rows };
+}
+
 function chartExtras(c, lang, nowMs, tz) {
   const li = Math.max(0, XL.indexOf(lang)), x = (k) => XT[k][li], PL = N("PLANET", lang), RS = N("RASI", lang);
   const fill2 = (tpl, o) => tpl[li].replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -462,7 +498,7 @@ function chartExtras(c, lang, nowMs, tz) {
   }
   const ashtakavarga = { title: x("head_av"), note: x("av_note"), total_label: x("total"), sav, bav: Object.entries(bav).map(([k, row]) => ({ name: PL[k], row, total: row.reduce((a, b) => a + b, 0) })) };
 
-  return { saturn, kaal_sarp: kaal, yogas, vargas: { title: x("head_varga"), list: vargas }, ashtakavarga, note: x("note") };
+  return { tara: taraTable(c, lang, nowMs), saturn, kaal_sarp: kaal, yogas, vargas: { title: x("head_varga"), list: vargas }, ashtakavarga, note: x("note") };
 }
 
 export function buildChart(inp, nowMs = Date.now()) {

@@ -283,7 +283,11 @@ function renderExtrasChart(d) {
       ${av.bav.map((b) => `<tr><td>${esc(b.name)}</td>${b.row.map((v) => `<td>${v}</td>`).join("")}<td><b>${b.total}</b></td></tr>`).join("")}
       <tr><td><b>SAV</b></td>${av.sav.map((v) => `<td><b>${v}</b></td>`).join("")}<td><b>${av.sav.reduce((a, b) => a + b, 0)}</b></td></tr></table></div></details>
     <p class="dosham-note">${esc(av.note)}</p></div>`;
-  box.innerHTML = satHtml + ksHtml + ygHtml + `<div class="charts">${vHtml}${avHtml}</div><p class="dosham-note">⚠ ${esc(x.note)}</p>`;
+  const tr = x.tara;
+  const trHtml = tr ? `<div class="leaf-card"><h3>⭐ ${esc(tr.title)}</h3><div class="tablewrap"><table class="tara"><tr><th>${esc(tr.cols[0])}</th><th>${esc(tr.cols[1])} · ${esc(tr.cols[2])}</th><th>${esc(tr.cols[3])} · ${esc(tr.cols[4])}</th></tr>
+    ${tr.rows.map((r) => `<tr class="tara-${r.kind}${r.now ? " tara-now" : ""}"><td>${r.count}</td><td><b>${esc(r.star)}</b>${r.now ? ` <span class="badge">${esc(tr.now_label)}</span>` : ""}<br><small>${esc(r.rasi)}</small></td><td><b>${esc(r.tara)}</b><br><small>${esc(r.effect)}</small></td></tr>`).join("")}</table></div>
+    <p class="dosham-note">${esc(tr.note)}</p></div>` : "";
+  box.innerHTML = trHtml + satHtml + ksHtml + ygHtml + `<div class="charts">${vHtml}${avHtml}</div><p class="dosham-note">⚠ ${esc(x.note)}</p>`;
   const drawV = () => { const v = x.vargas.list.find((q) => q.n === vargaPick); chartGrid($("#varga-chart"), v.chart, d.rasi_names, v.label.split(" ")[0], d.name); };
   drawV();
   $("#varga-pick").onchange = (e) => { vargaPick = +e.target.value; drawV(); };
