@@ -33,6 +33,18 @@
     raga: ["ராகம்", "Raga", "రాగం", "ರಾಗ", "രാഗം", "राग"],
     inst: ["இசைக்கருவிகள் (கர்நாடக இசை)", "Instruments (Carnatic)", "వాద్యాలు (కర్ణాటక సంగీతం)", "ವಾದ್ಯಗಳು (ಕರ್ನಾಟಕ ಸಂಗೀತ)", "വാദ്യങ്ങൾ (കർണാടക സംഗീതം)", "वाद्य (कर्नाटक संगीत)"],
     nature: ["ஸ்ருதி, இயற்கை ஒலி", "Drone and nature", "శ్రుతి, ప్రకృతి ధ్వని", "ಶ್ರುತಿ, ಪ್ರಕೃತಿ ಧ್ವನಿ", "ശ്രുതി, പ്രകൃതി ശബ്ദം", "श्रुति और प्रकृति"],
+    bg: ["கடை / அலுவலகப் பின்னணி இசை", "Shop / office background music", "షాప్ / ఆఫీస్ నేపథ్య సంగీతం", "ಅಂಗಡಿ / ಕಚೇರಿ ಹಿನ್ನೆಲೆ ಸಂಗೀತ", "കട / ഓഫീസ് പശ്ചാത്തല സംഗീതം", "दुकान / ऑफ़िस पृष्ठभूमि संगीत"],
+    bg_help: ["உங்கள் கைபேசியில் உள்ள இசைக் கோப்புகளை (MP3) சேர்க்கவும். அவை இந்தக் கருவியில் மட்டுமே சேமிக்கப்படும்; ஒன்றன்பின் ஒன்றாக இடைவிடாமல் ஒலிக்கும். பொது இடத்தில் இசைக்க உரிமை உள்ள இசையை மட்டும் பயன்படுத்தவும்.",
+      "Add music files (MP3) from this phone. They stay on this device only and play one after another, non-stop. Use only music you have the right to play in public.",
+      "ఈ ఫోన్‌లోని సంగీత ఫైళ్లు (MP3) జోడించండి. అవి ఈ పరికరంలోనే ఉంటాయి; ఆగకుండా ఒకదాని తర్వాత ఒకటి వినిపిస్తాయి. బహిరంగంగా వినిపించే హక్కు ఉన్న సంగీతమే వాడండి.",
+      "ಈ ಫೋನಿನ ಸಂಗೀತ ಫೈಲ್‌ಗಳನ್ನು (MP3) ಸೇರಿಸಿ. ಅವು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತವೆ; ನಿಲ್ಲದೆ ಒಂದರ ನಂತರ ಒಂದು ಕೇಳಿಸುತ್ತವೆ. ಸಾರ್ವಜನಿಕವಾಗಿ ನುಡಿಸುವ ಹಕ್ಕಿರುವ ಸಂಗೀತ ಮಾತ್ರ ಬಳಸಿ.",
+      "ഈ ഫോണിലെ സംഗീത ഫയലുകൾ (MP3) ചേർക്കുക. അവ ഈ ഉപകരണത്തിൽ മാത്രം; നിർത്താതെ ഒന്നിനു പിറകെ ഒന്നായി പ്ലേ ചെയ്യും. പൊതുസ്ഥലത്ത് പ്ലേ ചെയ്യാൻ അവകാശമുള്ള സംഗീതം മാത്രം ഉപയോഗിക്കുക.",
+      "इस फ़ोन से संगीत फ़ाइलें (MP3) जोड़ें। वे केवल इसी डिवाइस पर रहेंगी और बिना रुके एक के बाद एक बजेंगी। केवल वही संगीत चलाएँ जिसे सार्वजनिक रूप से बजाने का अधिकार आपके पास हो।"],
+    add: ["＋ இசைக் கோப்புகளைச் சேர்", "＋ Add music files", "＋ సంగీత ఫైళ్లు జోడించు", "＋ ಸಂಗೀತ ಫೈಲ್ ಸೇರಿಸಿ", "＋ സംഗീത ഫയലുകൾ ചേർക്കുക", "＋ संगीत फ़ाइलें जोड़ें"],
+    shuffle: ["கலந்து", "Shuffle", "కలిపి", "ಮಿಶ್ರ", "ഷഫിൾ", "शफ़ल"],
+    next: ["⏭ அடுத்தது", "⏭ Next", "⏭ తదుపరి", "⏭ ಮುಂದಿನದು", "⏭ അടുത്തത്", "⏭ अगला"],
+    clear: ["அனைத்தையும் நீக்கு", "Remove all", "అన్నీ తొలగించు", "ಎಲ್ಲಾ ತೆಗೆದುಹಾಕಿ", "എല്ലാം നീക്കുക", "सब हटाएँ"],
+    empty: ["இன்னும் இசை சேர்க்கவில்லை.", "No music added yet.", "ఇంకా సంగీతం జోడించలేదు.", "ಇನ್ನೂ ಸಂಗೀತ ಸೇರಿಸಿಲ್ಲ.", "ഇതുവരെ സംഗീതം ചേർത്തിട്ടില്ല.", "अभी कोई संगीत नहीं जोड़ा।"],
     vol: ["ஒலி அளவு", "Volume", "శబ్దం", "ಧ್ವನಿ", "ശബ്ദം", "आवाज़"],
     sleep: ["தானாக நிறுத்த", "Stop after", "ఆటో ఆపు", "ಸ್ವಯಂ ನಿಲ್ಲಿಸು", "സ്വയം നിർത്തുക", "इसके बाद बंद"],
     never: ["இல்லை", "Never", "లేదు", "ಇಲ್ಲ", "ഇല്ല", "कभी नहीं"],
@@ -388,10 +400,60 @@
       <h4>${s("nature")}</h4><div class="tagrow">${["tanpura", "om", "bells", "rain", "waves"].map(btn).join("")}</div>`;
   }
 
+  // ---------- background playlist (own files, kept in IndexedDB on this device) ----------
+  const DB = () => new Promise((ok, no) => { const r = indexedDB.open("trivista_music", 1); r.onupgradeneeded = () => r.result.createObjectStore("t", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const dbDo = async (mode, fn) => { const db = await DB(); return new Promise((ok, no) => { const tx = db.transaction("t", mode), st = tx.objectStore("t"), r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }); };
+  const bgAudio = new Audio(); bgAudio.preload = "auto";
+  let bgList = [], bgIdx = -1, bgUrl = null;
+  async function bgLoad() { try { bgList = (await dbDo("readonly", (st) => st.getAll())) || []; } catch { bgList = []; } drawBg(); }
+  function bgPlay(i) {
+    if (!bgList.length) return;
+    bgIdx = (i + bgList.length) % bgList.length;
+    if (bgUrl) URL.revokeObjectURL(bgUrl);
+    bgUrl = URL.createObjectURL(bgList[bgIdx].blob); bgAudio.src = bgUrl;
+    bgAudio.volume = +(localStorage.getItem("yoga_vol") || 0.6); bgAudio.play().catch(() => {});
+    if ("mediaSession" in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: bgList[bgIdx].name, artist: "TRIVISTA" }); navigator.mediaSession.setActionHandler("nexttrack", bgNext); }
+    drawBg();
+  }
+  function bgNext() {
+    if (!bgList.length) return;
+    const sh = localStorage.getItem("yoga_shuffle") === "1";
+    bgPlay(sh && bgList.length > 1 ? (bgIdx + 1 + Math.floor(Math.random() * (bgList.length - 1))) % bgList.length : bgIdx + 1);
+  }
+  bgAudio.addEventListener("ended", bgNext);
+  bgAudio.addEventListener("play", drawBg); bgAudio.addEventListener("pause", drawBg);
+  function drawBg() {
+    const box = $("#yg-bg-list"); if (!box) return;
+    const on = !bgAudio.paused;
+    box.innerHTML = bgList.length ? `<div class="row small"><button class="primary" id="yg-bg-play">${on ? s("pause") : s("start")}</button><button class="ghost" id="yg-bg-next">${s("next")}</button>
+        <label><input type="checkbox" id="yg-bg-sh" ${localStorage.getItem("yoga_shuffle") === "1" ? "checked" : ""}> ${s("shuffle")}</label></div>
+      <ol class="yg-list">${bgList.map((t, i) => `<li class="${i === bgIdx ? "yg-cur" : ""}"><button class="linkish" data-bg="${i}">${i === bgIdx && on ? "🔊 " : ""}${esc(t.name)}</button> <button class="ghost small" data-bgdel="${t.id}">✕</button></li>`).join("")}</ol>
+      <button class="ghost small" id="yg-bg-clear">${s("clear")}</button>` : `<p class="muted small">${s("empty")}</p>`;
+  }
+  function bindBg() {
+    $("#yg-bg-file").onchange = async (e) => {
+      for (const f of e.target.files) await dbDo("readwrite", (st) => st.add({ name: f.name.replace(/\.[^.]+$/, ""), blob: f }));
+      e.target.value = ""; const was = bgList.length; await bgLoad(); if (!was && bgList.length) bgPlay(0);
+    };
+    $("#yg-bg-list").onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "yg-bg-play") { if (bgIdx < 0) bgPlay(0); else if (bgAudio.paused) bgAudio.play(); else bgAudio.pause(); }
+      else if (b.id === "yg-bg-next") bgNext();
+      else if (b.id === "yg-bg-clear") { if (!confirm(s("clear") + "?")) return; bgAudio.pause(); bgIdx = -1; await dbDo("readwrite", (st) => st.clear()); bgLoad(); }
+      else if (b.dataset.bg) bgPlay(+b.dataset.bg);
+      else if (b.dataset.bgdel) { const id = +b.dataset.bgdel; if (bgList[bgIdx]?.id === id) { bgAudio.pause(); bgIdx = -1; } await dbDo("readwrite", (st) => st.delete(id)); bgLoad(); }
+    };
+    $("#yg-bg-list").onchange = (e) => { if (e.target.id === "yg-bg-sh") localStorage.setItem("yoga_shuffle", e.target.checked ? "1" : "0"); };
+    bgLoad();
+  }
+
   function render() {
     stopJob();
     const opt = (arr, sel, lab = (v) => v) => arr.map((v) => `<option value="${v}" ${v === sel ? "selected" : ""}>${lab(v)}</option>`).join("");
     root.innerHTML = `
+      <div class="leaf-card"><h3>🏪 ${s("bg")}</h3><p class="muted small">${s("bg_help")}</p>
+        <label class="primary file-btn">${s("add")}<input type="file" id="yg-bg-file" accept="audio/*" multiple hidden></label>
+        <div id="yg-bg-list"></div></div>
       <div class="leaf-card"><h3>🎶 ${s("mus")}</h3><p class="muted small">${s("mus_help")}</p>
         <label class="small">${s("raga")} <select id="yg-raga">${Object.keys(RAGAS).map((k) => `<option value="${k}" ${k === raga ? "selected" : ""}>${esc(((t) => lang === "en" ? (t[0].toUpperCase() + t.slice(1)).replace(/ṃ$/, "m") : t)(conv(RAGAS[k][0])))}</option>`).join("")}</select></label>
         <div id="yg-mus-list"></div>
@@ -414,8 +476,9 @@
         <p class="dosham-note">⚠ ${s("caution")}</p></div>`;
     drawMusic();
     $("#yg-mus-list").onclick = (e) => { const b = e.target.closest("[data-mus]"); if (b) toggle(b.dataset.mus); };
+    bindBg();
     $("#yg-raga").onchange = (e) => { raga = e.target.value; localStorage.setItem("yoga_raga", raga); };
-    $("#yg-vol").oninput = (e) => { localStorage.setItem("yoga_vol", e.target.value); if (master) master.gain.setTargetAtTime(+e.target.value, ctx.currentTime, 0.05); };
+    $("#yg-vol").oninput = (e) => { localStorage.setItem("yoga_vol", e.target.value); if (master) master.gain.setTargetAtTime(+e.target.value, ctx.currentTime, 0.05); bgAudio.volume = +e.target.value; };
     $("#yg-sleep").onchange = (e) => { clearTimeout(sleepT); const m = +e.target.value; if (m) sleepT = setTimeout(stopAll, m * 60000); };
     $("#yg-stopall").onclick = stopAll;
     $("#yg-med-go").onclick = runMed; $("#yg-br-go").onclick = runBreath; $("#yg-sn-go").onclick = runSurya;
