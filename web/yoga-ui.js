@@ -62,6 +62,10 @@
       "ಇವು ಇಲ್ಲೇ ಒಂದರ ನಂತರ ಒಂದು ಕೇಳಿಸುತ್ತವೆ. YouTube ಜಾಹೀರಾತು ಬರಬಹುದು. ಅಂಗಡಿಯಲ್ಲಿ ಗ್ರಾಹಕರಿಗೆ YouTube ಸಂಗೀತ ನುಡಿಸಲು ಪರವಾನಗಿ (PPL / IPRS) ಬೇಕಾಗಬಹುದು; ಮೇಲಿನ ಉಚಿತ ಸಂಗ್ರಹಕ್ಕೆ ಬೇಡ.",
       "ഇവ ഇവിടെത്തന്നെ ഒന്നിനു പിറകെ ഒന്നായി പ്ലേ ചെയ്യും. YouTube പരസ്യങ്ങൾ വരാം. കടയിൽ ഉപഭോക്താക്കൾക്കായി YouTube സംഗീതം പ്ലേ ചെയ്യാൻ ലൈസൻസ് (PPL / IPRS) വേണ്ടിവന്നേക്കാം; മുകളിലെ സൗജന്യ ശേഖരത്തിന് വേണ്ട.",
       "ये यहीं एक के बाद एक चलेंगे। YouTube विज्ञापन आ सकते हैं। दुकान में ग्राहकों के लिए YouTube संगीत बजाने पर लाइसेंस (PPL / IPRS) लग सकता है; ऊपर के मुफ़्त संग्रह के लिए नहीं।"],
+    cin: ["சினிமா பாடல் இசை (YouTube)", "Cinema song music (YouTube)", "సినిమా పాటల సంగీతం (YouTube)", "ಸಿನಿಮಾ ಹಾಡುಗಳ ಸಂಗೀತ (YouTube)", "സിനിമാ ഗാന സംഗീതം (YouTube)", "फ़िल्मी गीतों का संगीत (YouTube)"],
+    cin_help: ["சினிமா பாடல்களுக்குக் காப்புரிமை உண்டு. கடையில் வாடிக்கையாளர்களுக்கு இசைக்க PPL / IPRS உரிமம் தேவை.", "Film songs are copyrighted. Playing them to customers in a shop needs a PPL / IPRS licence.",
+      "సినిమా పాటలకు కాపీరైట్ ఉంది. షాప్‌లో కస్టమర్లకు వినిపించడానికి PPL / IPRS లైసెన్స్ అవసరం.", "ಸಿನಿಮಾ ಹಾಡುಗಳಿಗೆ ಹಕ್ಕುಸ್ವಾಮ್ಯ ಇದೆ. ಅಂಗಡಿಯಲ್ಲಿ ಗ್ರಾಹಕರಿಗೆ ನುಡಿಸಲು PPL / IPRS ಪರವಾನಗಿ ಬೇಕು.",
+      "സിനിമാ ഗാനങ്ങൾക്ക് പകർപ്പവകാശമുണ്ട്. കടയിൽ ഉപഭോക്താക്കൾക്കായി പ്ലേ ചെയ്യാൻ PPL / IPRS ലൈസൻസ് വേണം.", "फ़िल्मी गीत कॉपीराइट वाले हैं। दुकान में ग्राहकों के लिए बजाने पर PPL / IPRS लाइसेंस चाहिए।"],
     vol: ["ஒலி அளவு", "Volume", "శబ్దం", "ಧ್ವನಿ", "ശബ്ദം", "आवाज़"],
     sleep: ["தானாக நிறுத்த", "Stop after", "ఆటో ఆపు", "ಸ್ವಯಂ ನಿಲ್ಲಿಸು", "സ്വയം നിർത്തുക", "इसके बाद बंद"],
     never: ["இல்லை", "Never", "లేదు", "ಇಲ್ಲ", "ഇല്ല", "कभी नहीं"],
@@ -448,6 +452,8 @@
     ["0gg1Y-Q7_sk", 728, "Om Saravanabava · Sri Sampoornam Bhakti"], ["mYG6IfAT4rA", 0, "432Hz Krishna Flute · Bhagwat Dhun"], ["_MBsAY6NF7E", 0, "OM Mantra · Aanmiga Arul"],
     ["gaGzFc6Jsck", 0, "Relaxing Veena & Tabla · Shanthi Frequencies"],
     ["viTatXo9PFM", 0, "Mridangam & Veena · Sacred Tamil Soul"]];
+  const YTC = [["R7QRDXMEy1k", 0, "Tamil Instrumental Collection 2026 · Allegro Keyz"], ["Gao8Kp-SdsE", 0, "Tamil Instrumental, Soothing Melodies · Allegro Keyz"],
+    ["iWhG7U6L3M8", 0, "Tamil Melodies, Non Stop · Allegro Keyz"], ["jKFs7UYvMqo", 0, "Tamil Soothing Songs · Allegro Keyz"]];   // cinema song tunes
 
   // ---------- background playlist: free library + own files (IndexedDB on this device) ----------
   const DB = () => new Promise((ok, no) => { const r = indexedDB.open("trivista_music", 1); r.onupgradeneeded = () => r.result.createObjectStore("t", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -523,7 +529,8 @@
   }
 
   // ---------- YouTube picks: IFrame Player API, loaded only when first played ----------
-  let ytP = null, ytIdx = 0, ytReady = null;
+  let ytP = null, ytIdx = 0, ytReady = null, ytGrp = "yt";
+  const ytList = () => (ytGrp === "cin" ? YTC : YT);
   const ytPause = () => { try { if (ytP && ytP.getPlayerState && ytP.getPlayerState() === 1) ytP.pauseVideo(); } catch {} };
   function ytApi() {
     if (ytReady) return ytReady;
@@ -534,14 +541,15 @@
     });
     return ytReady;
   }
-  async function ytPlay(i) {
-    ytIdx = (i + YT.length) % YT.length; const [id, start] = YT[ytIdx];
+  async function ytPlay(i, grp = ytGrp) {
+    ytGrp = grp; const L = ytList(); ytIdx = (i + L.length) % L.length; const [id, start] = L[ytIdx];
     bgAudio.pause();
     await ytApi();
-    const host = $("#yg-yt-player"); if (!host) return;
-    if (!ytP || !document.body.contains(ytP.getIframe && ytP.getIframe())) {
+    const host = $(grp === "cin" ? "#yg-cin-player" : "#yg-yt-player"); if (!host) return;
+    if (ytP && !host.contains(ytP.getIframe && ytP.getIframe())) { try { ytP.destroy(); } catch {} ytP = null; for (const h of root.querySelectorAll(".yg-yt")) h.innerHTML = ""; }
+    if (!ytP) {
       host.innerHTML = '<div id="yg-yt-frame"></div>';
-      ytP = new YT.Player("yg-yt-frame", { videoId: id, playerVars: { start, autoplay: 1, playsinline: 1, rel: 0 },
+      ytP = new window.YT.Player("yg-yt-frame", { videoId: id, playerVars: { start, autoplay: 1, playsinline: 1, rel: 0 },
         events: { onReady: (e) => { e.target.setVolume(Math.round(100 * +(localStorage.getItem("yoga_vol") || 0.6))); e.target.playVideo(); },
           onStateChange: (e) => { if (e.data === 0) ytPlay(ytIdx + 1); else if (e.data === 1) bgAudio.pause(); drawYt(); },
           onError: () => setTimeout(() => ytPlay(ytIdx + 1), 1000) } });
@@ -549,13 +557,15 @@
     drawYt();
   }
   function drawYt() {
-    const box = $("#yg-yt-list"); if (!box) return;
     const on = ytP && ytP.getPlayerState && ytP.getPlayerState() === 1;
-    box.innerHTML = YT.map((v, i) => `<li class="${ytP && i === ytIdx ? "yg-cur" : ""}"><button class="linkish" data-yt="${i}">${ytP && i === ytIdx && on ? "🔊 " : "▶ "}${esc(v[2])}</button></li>`).join("");
+    for (const [g, L, sel] of [["yt", YT, "#yg-yt-list"], ["cin", YTC, "#yg-cin-list"]]) {
+      const box = $(sel); if (!box) continue;
+      box.innerHTML = L.map((v, i) => { const cur = ytP && ytGrp === g && i === ytIdx; return `<li class="${cur ? "yg-cur" : ""}"><button class="linkish" data-yt="${i}" data-grp="${g}">${cur && on ? "🔊 " : "▶ "}${esc(v[2])}</button></li>`; }).join("");
+    }
   }
   function bindYt() {
     drawYt();
-    $("#yg-yt-list").onclick = (e) => { const b = e.target.closest("[data-yt]"); if (b) ytPlay(+b.dataset.yt); };
+    for (const id of ["#yg-yt-list", "#yg-cin-list"]) $(id).onclick = (e) => { const b = e.target.closest("[data-yt]"); if (b) ytPlay(+b.dataset.yt, b.dataset.grp); };
     ytP = null;   // the card was re-rendered: a new player is made on the next play
   }
 
@@ -568,6 +578,8 @@
         <div id="yg-lib-list"></div>
         <h4>📺 ${s("yt")}</h4><p class="muted small">${s("yt_help")}</p>
         <div id="yg-yt-player" class="yg-yt"></div><ol class="yg-list" id="yg-yt-list"></ol>
+        <h4>🎬 ${s("cin")}</h4><p class="muted small">${s("cin_help")}</p>
+        <div id="yg-cin-player" class="yg-yt"></div><ol class="yg-list" id="yg-cin-list"></ol>
         <h4>📁 ${s("own")}</h4><p class="muted small">${s("bg_help")}</p>
         <label class="primary file-btn">${s("add")}<input type="file" id="yg-bg-file" accept="audio/*" multiple hidden></label>
         <div id="yg-bg-list"></div></div>
