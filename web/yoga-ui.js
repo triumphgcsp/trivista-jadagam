@@ -1,6 +1,6 @@
 // Yoga · Dhyanam tab: silent Surya Namaskar guide, breathing (pranayama) guide, meditation timer and
-// peaceful music. All sound is synthesised in the browser with Web Audio (no recordings, no licences,
-// works offline). Nothing leaves the device.
+// peaceful music. The instrument/nature sounds are synthesised with Web Audio (offline). The shop/office
+// player streams free-licence recordings from Wikimedia Commons, the person's YouTube picks, or own files.
 (() => {
   const L6 = ["ta", "en", "te", "kn", "ml", "hi"];
   const S = {
@@ -45,6 +45,23 @@
     next: ["⏭ அடுத்தது", "⏭ Next", "⏭ తదుపరి", "⏭ ಮುಂದಿನದು", "⏭ അടുത്തത്", "⏭ अगला"],
     clear: ["அனைத்தையும் நீக்கு", "Remove all", "అన్నీ తొలగించు", "ಎಲ್ಲಾ ತೆಗೆದುಹಾಕಿ", "എല്ലാം നീക്കുക", "सब हटाएँ"],
     empty: ["இன்னும் இசை சேர்க்கவில்லை.", "No music added yet.", "ఇంకా సంగీతం జోడించలేదు.", "ಇನ್ನೂ ಸಂಗೀತ ಸೇರಿಸಿಲ್ಲ.", "ഇതുവരെ സംഗീതം ചേർത്തിട്ടില്ല.", "अभी कोई संगीत नहीं जोड़ा।"],
+    lib: ["இலவச இசைத் தொகுப்பு (உண்மையான பதிவுகள்)", "Free music library (real recordings)", "ఉచిత సంగీత సంకలనం (నిజమైన రికార్డింగ్‌లు)", "ಉಚಿತ ಸಂಗೀತ ಸಂಗ್ರಹ (ನಿಜವಾದ ಧ್ವನಿಮುದ್ರಣಗಳು)", "സൗജന്യ സംഗീത ശേഖരം (യഥാർത്ഥ റെക്കോർഡിംഗുകൾ)", "मुफ़्त संगीत संग्रह (असली रिकॉर्डिंग)"],
+    lib_help: ["வீணை, வயலின், புல்லாங்குழல், சிதார், நாதஸ்வரம் இசைக் கலைஞர்களின் உண்மையான பதிவுகள். அனைத்தும் இலவச உரிமம் (பொது உடைமை / CC0 / CC BY): கடையிலும் அலுவலகத்திலும் இசைக்கலாம். இணையம் தேவை; இடைவிடாமல் ஒலிக்கும்.",
+      "Real recordings by musicians: veena, violin, flute, sitar, nadaswaram. All have free licences (public domain / CC0 / CC BY), so you may play them in a shop or office. Needs internet; plays non-stop.",
+      "వీణ, వయొలిన్, వేణువు, సితార్, నాదస్వరం కళాకారుల నిజమైన రికార్డింగ్‌లు. అన్నీ ఉచిత లైసెన్స్ (పబ్లిక్ డొమైన్ / CC0 / CC BY): షాప్‌లో, ఆఫీసులో వినిపించవచ్చు. ఇంటర్నెట్ అవసరం; ఆగకుండా వినిపిస్తుంది.",
+      "ವೀಣೆ, ಪಿಟೀಲು, ಕೊಳಲು, ಸಿತಾರ್, ನಾದಸ್ವರ ಕಲಾವಿದರ ನಿಜವಾದ ಧ್ವನಿಮುದ್ರಣಗಳು. ಎಲ್ಲವೂ ಉಚಿತ ಪರವಾನಗಿ (ಸಾರ್ವಜನಿಕ ಸ್ವತ್ತು / CC0 / CC BY): ಅಂಗಡಿ, ಕಚೇರಿಯಲ್ಲಿ ನುಡಿಸಬಹುದು. ಇಂಟರ್ನೆಟ್ ಬೇಕು; ನಿಲ್ಲದೆ ಕೇಳಿಸುತ್ತದೆ.",
+      "വീണ, വയലിൻ, പുല്ലാങ്കുഴൽ, സിതാർ, നാദസ്വരം കലാകാരന്മാരുടെ യഥാർത്ഥ റെക്കോർഡിംഗുകൾ. എല്ലാം സൗജന്യ ലൈസൻസ് (പൊതുസ്വത്ത് / CC0 / CC BY): കടയിലും ഓഫീസിലും പ്ലേ ചെയ്യാം. ഇന്റർനെറ്റ് വേണം; നിർത്താതെ പ്ലേ ചെയ്യും.",
+      "वीणा, वायलिन, बाँसुरी, सितार, नादस्वरम कलाकारों की असली रिकॉर्डिंग। सभी मुफ़्त लाइसेंस (पब्लिक डोमेन / CC0 / CC BY) वाली हैं, इसलिए दुकान या ऑफ़िस में बजा सकते हैं। इंटरनेट चाहिए; बिना रुके बजेगा।"],
+    playall: ["▶ அனைத்தையும் இசை", "▶ Play all", "▶ అన్నీ వినిపించు", "▶ ಎಲ್ಲಾ ನುಡಿಸಿ", "▶ എല്ലാം പ്ലേ ചെയ്യുക", "▶ सब चलाएँ"],
+    credits: ["இசைக் கலைஞர், உரிமம்", "Artists and licences", "కళాకారులు, లైసెన్స్", "ಕಲಾವಿದರು, ಪರವಾನಗಿ", "കലാകാരന്മാർ, ലൈസൻസ്", "कलाकार और लाइसेंस"],
+    own: ["உங்கள் சொந்த இசைக் கோப்புகள்", "Your own music files", "మీ సొంత సంగీత ఫైళ్లు", "ನಿಮ್ಮ ಸ್ವಂತ ಸಂಗೀತ ಫೈಲ್‌ಗಳು", "നിങ്ങളുടെ സ്വന്തം സംഗീത ഫയലുകൾ", "आपकी अपनी संगीत फ़ाइलें"],
+    yt: ["YouTube பக்தி / தியான இசை", "YouTube devotional and meditation music", "YouTube భక్తి / ధ్యాన సంగీతం", "YouTube ಭಕ್ತಿ / ಧ್ಯಾನ ಸಂಗೀತ", "YouTube ഭക്തി / ധ്യാന സംഗീതം", "YouTube भक्ति / ध्यान संगीत"],
+    yt_help: ["இவை இங்கேயே ஒன்றன்பின் ஒன்றாக ஒலிக்கும். YouTube விளம்பரங்கள் வரலாம். கடையில் பொதுவாக இசைக்க YouTube இசைக்கு தனி உரிமம் (PPL / IPRS) தேவைப்படலாம்; மேலே உள்ள இலவசத் தொகுப்புக்கு அது தேவையில்லை.",
+      "These play right here, one after another. YouTube may show ads. Playing YouTube music to customers in a shop may need a public-performance licence (PPL / IPRS); the free library above does not.",
+      "ఇవి ఇక్కడే ఒకదాని తర్వాత ఒకటి వినిపిస్తాయి. YouTube ప్రకటనలు రావచ్చు. షాప్‌లో కస్టమర్లకు YouTube సంగీతం వినిపించడానికి లైసెన్స్ (PPL / IPRS) అవసరం కావచ్చు; పై ఉచిత సంకలనానికి అవసరం లేదు.",
+      "ಇವು ಇಲ್ಲೇ ಒಂದರ ನಂತರ ಒಂದು ಕೇಳಿಸುತ್ತವೆ. YouTube ಜಾಹೀರಾತು ಬರಬಹುದು. ಅಂಗಡಿಯಲ್ಲಿ ಗ್ರಾಹಕರಿಗೆ YouTube ಸಂಗೀತ ನುಡಿಸಲು ಪರವಾನಗಿ (PPL / IPRS) ಬೇಕಾಗಬಹುದು; ಮೇಲಿನ ಉಚಿತ ಸಂಗ್ರಹಕ್ಕೆ ಬೇಡ.",
+      "ഇവ ഇവിടെത്തന്നെ ഒന്നിനു പിറകെ ഒന്നായി പ്ലേ ചെയ്യും. YouTube പരസ്യങ്ങൾ വരാം. കടയിൽ ഉപഭോക്താക്കൾക്കായി YouTube സംഗീതം പ്ലേ ചെയ്യാൻ ലൈസൻസ് (PPL / IPRS) വേണ്ടിവന്നേക്കാം; മുകളിലെ സൗജന്യ ശേഖരത്തിന് വേണ്ട.",
+      "ये यहीं एक के बाद एक चलेंगे। YouTube विज्ञापन आ सकते हैं। दुकान में ग्राहकों के लिए YouTube संगीत बजाने पर लाइसेंस (PPL / IPRS) लग सकता है; ऊपर के मुफ़्त संग्रह के लिए नहीं।"],
     vol: ["ஒலி அளவு", "Volume", "శబ్దం", "ಧ್ವನಿ", "ശബ്ദം", "आवाज़"],
     sleep: ["தானாக நிறுத்த", "Stop after", "ఆటో ఆపు", "ಸ್ವಯಂ ನಿಲ್ಲಿಸು", "സ്വയം നിർത്തുക", "इसके बाद बंद"],
     never: ["இல்லை", "Never", "లేదు", "ಇಲ್ಲ", "ഇല്ല", "कभी नहीं"],
@@ -93,6 +110,9 @@
     waves: ["🌊 கடல் அலை", "🌊 Ocean waves", "🌊 సముద్ర అలలు", "🌊 ಸಮುದ್ರದ ಅಲೆ", "🌊 കടൽ തിരമാല", "🌊 समुद्र की लहरें"],
   };
   const li = () => Math.max(0, L6.indexOf(lang));
+  const INS = { sitar: ["🪕 சிதார்", "🪕 Sitar", "🪕 సితార్", "🪕 ಸಿತಾರ್", "🪕 സിതാർ", "🪕 सितार"], mohanveena: ["🎸 மோகன் வீணை", "🎸 Mohan veena", "🎸 మోహన్ వీణ", "🎸 ಮೋಹನ ವೀಣೆ", "🎸 മോഹൻ വീണ", "🎸 मोहन वीणा"],
+    shehnai: ["🎺 ஷெஹனாய்", "🎺 Shehnai", "🎺 షెహనాయ్", "🎺 ಶಹನಾಯ್", "🎺 ഷെഹ്നായ്", "🎺 शहनाई"], sarod: ["🪕 சரோட்", "🪕 Sarod", "🪕 సరోద్", "🪕 ಸರೋದ್", "🪕 സരോദ്", "🪕 सरोद"] };
+  const insName = (k) => (INS[k] || MUS[k])[li()];
   const s = (k) => S[k][li()];
   for (const l of Object.keys(T)) T[l].tab_yoga = S.tab[Math.max(0, L6.indexOf(l))];
   const root = $("#yoga");
@@ -315,7 +335,7 @@
     if (playing[k]) { playing[k](); delete playing[k]; } else playing[k] = SOUNDS[k]();
     drawMusic();
   }
-  function stopAll() { for (const k of Object.keys(playing)) { playing[k](); delete playing[k]; } clearTimeout(sleepT); drawMusic(); }
+  function stopAll() { for (const k of Object.keys(playing)) { playing[k](); delete playing[k]; } clearTimeout(sleepT); drawMusic(); bgAudio.pause(); ytPause(); }
 
   // ---------- timers ----------
   let job = null;   // { kind, timer }
@@ -400,58 +420,153 @@
       <h4>${s("nature")}</h4><div class="tagrow">${["tanpura", "om", "bells", "rain", "waves"].map(btn).join("")}</div>`;
   }
 
-  // ---------- background playlist (own files, kept in IndexedDB on this device) ----------
+  // Free recordings on Wikimedia Commons: public domain, CC0, CC BY or CC BY-SA only (all allow playing in a shop or office; no NC/ND).
+  // [title, instrument, artist, licence, Commons file path]. Streamed from upload.wikimedia.org (MP3 copy for iPhone, original as fallback).
+  const LIB = [
+    ["Haratanaya Sree", "veena", "Veena Kinhal", "CC0", "1/18/Veena_Kinhal_-_01_-_Haratanaya_Sree.ogg"],
+    ["Kiravani · Alapana, Tanam", "veena", "L Ramakrishnan", "CC0", "d/d5/Kiravani-L_Ramakrishnan.ogg"],
+    ["Sri Nilotpala Nayike · Reethigowla", "veena", "L Ramakrishnan", "CC0", "3/39/Shri_Nilotpala_Nayike%2C_rendered_on_the_Veena_by_L_Ramakishnan.ogg"],
+    ["Pranatarthi Haram", "veena", "Veena Raja Rao and Veena Gopala Rao", "CC0", "a/a0/Pranatarthi_Haram_by_Veena_Raja_Rao_and_Veena_Gopala_Rao.ogg"],
+    ["Viriboni varnam · Bhairavi", "veena", "Smt. Pushpa Srivatsan", "CC0", "f/f2/Viriboni%2C_rendered_on_the_Veena.ogg"],
+    ["Kharaharapriya · Alapana", "violin", "Lavanya Kothandaraman", "CC BY 3.0", "b/bf/Kharaharapriya.wav"],
+    ["Bansuri flute", "flute", "MayankSingh33", "CC BY-SA 4.0", "1/1d/Indian_Folk_Classical_Flute_Music_%281%29.wav"],
+    ["Mayamalavagowla", "flute", "Bansuri.arvind", "CC BY-SA 3.0", "0/0f/Carnatic_flute.ogg"],
+    ["Bass bansuri", "flute", "Prithoo", "Public domain", "8/8e/Bansuri_sample_E_bass.ogg"],
+    ["Yaman", "sitar", "Tito Dutta", "CC BY-SA 3.0", "1/14/Sitar_sample_yaman.ogg"],
+    ["Sitar & tabla · Freedom Jam 2015", "sitar", "Ashok Ayengar (sitar)", "CC BY-SA 4.0", "0/09/Sitar_and_Tabla_rendition_-_Freedom_Jam%2C_August_2015.oga"],
+    ["Vande Mataram", "mohanveena", "Pt. Vishwa Mohan Bhatt (rec. Suyash Dwivedi)", "CC BY-SA 4.0", "b/ba/Vande_Mataram_on_Mohan_Veena.ogg"],
+    ["Veena and Sitar", "veena", "Antti Luode", "CC BY 3.0", "7/72/Veena_and_Sitar_%28Antti_Luode%29.mp3"],
+    ["Veena and Shenai", "shehnai", "Antti Luode", "CC BY 3.0", "9/92/Veena_And_Shenai_%28Antti_Luode%29.mp3"],
+    ["Dhaka", "sarod", "Kevin MacLeod", "CC BY 3.0", "2/29/Dhaka_%28ISRC_USUAN1400003%29.mp3"],
+    ["Thavil & Nadaswaram · temple", "nadaswaram", "Vis M", "CC BY 4.0", "4/41/Thakil_%26_Nadaswaram_during_temple_Deeparadhana.ogg"],
+  ];
+  const W = "https://upload.wikimedia.org/wikipedia/commons/";
+  const libUrl = (t, orig) => { const f = t[4].split("/").pop(); return orig || /\.mp3$/i.test(f) ? W + t[4] : W + "transcoded/" + t[4] + "/" + f + ".mp3"; };
+  const libPage = (t) => "https://commons.wikimedia.org/wiki/File:" + t[4].split("/").pop();
+  // Person's own YouTube picks (standard YouTube embed, played in the page; nothing is downloaded). [video id, start second, title]
+  const YT = [["ugG3qiHWEak", 0, "Krishna Flute & Sitar · Healing Raga Studio"], ["N-ec5NAOlGw", 0, "Venkateshwara Aishwarya mantra · Mystic Amara"],
+    ["0gg1Y-Q7_sk", 728, "Om Saravanabava · Sri Sampoornam Bhakti"], ["mYG6IfAT4rA", 0, "432Hz Krishna Flute · Bhagwat Dhun"], ["_MBsAY6NF7E", 0, "OM Mantra · Aanmiga Arul"]];
+
+  // ---------- background playlist: free library + own files (IndexedDB on this device) ----------
   const DB = () => new Promise((ok, no) => { const r = indexedDB.open("trivista_music", 1); r.onupgradeneeded = () => r.result.createObjectStore("t", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const dbDo = async (mode, fn) => { const db = await DB(); return new Promise((ok, no) => { const tx = db.transaction("t", mode), st = tx.objectStore("t"), r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => no(tx.error); }); };
   const bgAudio = new Audio(); bgAudio.preload = "auto";
-  let bgList = [], bgIdx = -1, bgUrl = null;
+  let bgList = [], bgIdx = -1, bgUrl = null, bgSrc = "lib", libTry = 0, libFails = 0;
+  const curList = () => (bgSrc === "lib" ? LIB : bgList);
   async function bgLoad() { try { bgList = (await dbDo("readonly", (st) => st.getAll())) || []; } catch { bgList = []; } drawBg(); }
-  function bgPlay(i) {
-    if (!bgList.length) return;
-    bgIdx = (i + bgList.length) % bgList.length;
-    if (bgUrl) URL.revokeObjectURL(bgUrl);
-    bgUrl = URL.createObjectURL(bgList[bgIdx].blob); bgAudio.src = bgUrl;
+  function bgPlay(src, i, orig = false) {
+    bgSrc = src; const list = curList(); if (!list.length) return;
+    ytPause();
+    bgIdx = (i + list.length) % list.length; libTry = orig ? 1 : 0;
+    if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
+    let title, artist;
+    if (src === "lib") { const t = LIB[bgIdx]; bgAudio.src = libUrl(t, orig); title = t[0]; artist = `${t[2]} · ${t[3]}`; }
+    else { bgUrl = URL.createObjectURL(bgList[bgIdx].blob); bgAudio.src = bgUrl; title = bgList[bgIdx].name; artist = "TRIVISTA"; }
     bgAudio.volume = +(localStorage.getItem("yoga_vol") || 0.6); bgAudio.play().catch(() => {});
-    if ("mediaSession" in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: bgList[bgIdx].name, artist: "TRIVISTA" }); navigator.mediaSession.setActionHandler("nexttrack", bgNext); }
+    if ("mediaSession" in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title, artist }); navigator.mediaSession.setActionHandler("nexttrack", bgNext); }
     drawBg();
   }
   function bgNext() {
-    if (!bgList.length) return;
+    const list = curList(); if (!list.length) return;
     const sh = localStorage.getItem("yoga_shuffle") === "1";
-    bgPlay(sh && bgList.length > 1 ? (bgIdx + 1 + Math.floor(Math.random() * (bgList.length - 1))) % bgList.length : bgIdx + 1);
+    bgPlay(bgSrc, sh && list.length > 1 ? (bgIdx + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length : bgIdx + 1);
   }
-  bgAudio.addEventListener("ended", bgNext);
+  bgAudio.addEventListener("ended", () => { libFails = 0; bgNext(); });
+  bgAudio.addEventListener("playing", () => { libFails = 0; });
+  bgAudio.addEventListener("error", () => {   // MP3 copy missing: try the original file, then skip; stop after every track failed (offline)
+    if (bgSrc !== "lib" || bgIdx < 0) return;
+    if (!libTry) { bgPlay("lib", bgIdx, true); return; }
+    if (++libFails < LIB.length) setTimeout(bgNext, 800); else { libFails = 0; drawBg(); }
+  });
   bgAudio.addEventListener("play", drawBg); bgAudio.addEventListener("pause", drawBg);
   function drawBg() {
+    const on = !bgAudio.paused, sh = localStorage.getItem("yoga_shuffle") === "1";
+    const lb = $("#yg-lib-list");
+    if (lb) {
+      const libOn = on && bgSrc === "lib";
+      lb.innerHTML = `<div class="row small"><button class="primary" id="yg-lib-play">${libOn ? s("pause") : s("playall")}</button><button class="ghost" id="yg-lib-next">${s("next")}</button>
+        <label class="yg-shl"><input type="checkbox" class="yg-sh" ${sh ? "checked" : ""}> ${s("shuffle")}</label></div>
+        <ol class="yg-list yg-lib">${LIB.map((t, i) => { const cur = bgSrc === "lib" && i === bgIdx; return `<li class="${cur ? "yg-cur" : ""}"><button class="linkish" data-lib="${i}">${cur && on ? "🔊 " : ""}${esc(insName(t[1]))} · ${esc(t[0])}</button><br><small class="muted">${esc(t[2])} · <a href="${libPage(t)}" target="_blank" rel="noopener">${esc(t[3])}</a></small></li>`; }).join("")}</ol>
+        <p class="muted small">${s("credits")}: Wikimedia Commons. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a> / <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></p>`;
+    }
     const box = $("#yg-bg-list"); if (!box) return;
-    const on = !bgAudio.paused;
-    box.innerHTML = bgList.length ? `<div class="row small"><button class="primary" id="yg-bg-play">${on ? s("pause") : s("start")}</button><button class="ghost" id="yg-bg-next">${s("next")}</button>
-        <label><input type="checkbox" id="yg-bg-sh" ${localStorage.getItem("yoga_shuffle") === "1" ? "checked" : ""}> ${s("shuffle")}</label></div>
-      <ol class="yg-list">${bgList.map((t, i) => `<li class="${i === bgIdx ? "yg-cur" : ""}"><button class="linkish" data-bg="${i}">${i === bgIdx && on ? "🔊 " : ""}${esc(t.name)}</button> <button class="ghost small" data-bgdel="${t.id}">✕</button></li>`).join("")}</ol>
+    const ownOn = on && bgSrc === "own";
+    box.innerHTML = bgList.length ? `<div class="row small"><button class="primary" id="yg-bg-play">${ownOn ? s("pause") : s("start")}</button><button class="ghost" id="yg-bg-next">${s("next")}</button>
+        <label class="yg-shl"><input type="checkbox" class="yg-sh" ${sh ? "checked" : ""}> ${s("shuffle")}</label></div>
+      <ol class="yg-list">${bgList.map((t, i) => { const cur = bgSrc === "own" && i === bgIdx; return `<li class="${cur ? "yg-cur" : ""}"><button class="linkish" data-bg="${i}">${cur && ownOn ? "🔊 " : ""}${esc(t.name)}</button> <button class="ghost small" data-bgdel="${t.id}">✕</button></li>`; }).join("")}</ol>
       <button class="ghost small" id="yg-bg-clear">${s("clear")}</button>` : `<p class="muted small">${s("empty")}</p>`;
   }
+  const toggleSrc = (src) => { if (bgSrc !== src || bgIdx < 0) bgPlay(src, 0); else if (bgAudio.paused) { ytPause(); bgAudio.play(); } else bgAudio.pause(); };
   function bindBg() {
+    $("#yg-lib-list").onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "yg-lib-play") toggleSrc("lib");
+      else if (b.id === "yg-lib-next") { if (bgSrc !== "lib" || bgIdx < 0) bgPlay("lib", 0); else bgNext(); }
+      else if (b.dataset.lib) bgPlay("lib", +b.dataset.lib);
+    };
     $("#yg-bg-file").onchange = async (e) => {
       for (const f of e.target.files) await dbDo("readwrite", (st) => st.add({ name: f.name.replace(/\.[^.]+$/, ""), blob: f }));
-      e.target.value = ""; const was = bgList.length; await bgLoad(); if (!was && bgList.length) bgPlay(0);
+      e.target.value = ""; const was = bgList.length; await bgLoad(); if (!was && bgList.length) bgPlay("own", 0);
     };
     $("#yg-bg-list").onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.id === "yg-bg-play") { if (bgIdx < 0) bgPlay(0); else if (bgAudio.paused) bgAudio.play(); else bgAudio.pause(); }
-      else if (b.id === "yg-bg-next") bgNext();
-      else if (b.id === "yg-bg-clear") { if (!confirm(s("clear") + "?")) return; bgAudio.pause(); bgIdx = -1; await dbDo("readwrite", (st) => st.clear()); bgLoad(); }
-      else if (b.dataset.bg) bgPlay(+b.dataset.bg);
-      else if (b.dataset.bgdel) { const id = +b.dataset.bgdel; if (bgList[bgIdx]?.id === id) { bgAudio.pause(); bgIdx = -1; } await dbDo("readwrite", (st) => st.delete(id)); bgLoad(); }
+      if (b.id === "yg-bg-play") toggleSrc("own");
+      else if (b.id === "yg-bg-next") { if (bgSrc !== "own" || bgIdx < 0) bgPlay("own", 0); else bgNext(); }
+      else if (b.id === "yg-bg-clear") { if (!confirm(s("clear") + "?")) return; if (bgSrc === "own") { bgAudio.pause(); bgIdx = -1; } await dbDo("readwrite", (st) => st.clear()); bgLoad(); }
+      else if (b.dataset.bg) bgPlay("own", +b.dataset.bg);
+      else if (b.dataset.bgdel) { const id = +b.dataset.bgdel; if (bgSrc === "own" && bgList[bgIdx]?.id === id) { bgAudio.pause(); bgIdx = -1; } await dbDo("readwrite", (st) => st.delete(id)); bgLoad(); }
     };
-    $("#yg-bg-list").onchange = (e) => { if (e.target.id === "yg-bg-sh") localStorage.setItem("yoga_shuffle", e.target.checked ? "1" : "0"); };
+    root.addEventListener("change", (e) => { if (e.target.classList.contains("yg-sh")) { localStorage.setItem("yoga_shuffle", e.target.checked ? "1" : "0"); drawBg(); } });
     bgLoad();
+  }
+
+  // ---------- YouTube picks: IFrame Player API, loaded only when first played ----------
+  let ytP = null, ytIdx = 0, ytReady = null;
+  const ytPause = () => { try { if (ytP && ytP.getPlayerState && ytP.getPlayerState() === 1) ytP.pauseVideo(); } catch {} };
+  function ytApi() {
+    if (ytReady) return ytReady;
+    ytReady = new Promise((ok) => {
+      if (window.YT && window.YT.Player) return ok();
+      const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) prev(); ok(); };
+      const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+    });
+    return ytReady;
+  }
+  async function ytPlay(i) {
+    ytIdx = (i + YT.length) % YT.length; const [id, start] = YT[ytIdx];
+    bgAudio.pause();
+    await ytApi();
+    const host = $("#yg-yt-player"); if (!host) return;
+    if (!ytP || !document.body.contains(ytP.getIframe && ytP.getIframe())) {
+      host.innerHTML = '<div id="yg-yt-frame"></div>';
+      ytP = new YT.Player("yg-yt-frame", { videoId: id, playerVars: { start, autoplay: 1, playsinline: 1, rel: 0 },
+        events: { onReady: (e) => { e.target.setVolume(Math.round(100 * +(localStorage.getItem("yoga_vol") || 0.6))); e.target.playVideo(); },
+          onStateChange: (e) => { if (e.data === 0) ytPlay(ytIdx + 1); else if (e.data === 1) bgAudio.pause(); drawYt(); },
+          onError: () => setTimeout(() => ytPlay(ytIdx + 1), 1000) } });
+    } else ytP.loadVideoById({ videoId: id, startSeconds: start });
+    drawYt();
+  }
+  function drawYt() {
+    const box = $("#yg-yt-list"); if (!box) return;
+    const on = ytP && ytP.getPlayerState && ytP.getPlayerState() === 1;
+    box.innerHTML = YT.map((v, i) => `<li class="${ytP && i === ytIdx ? "yg-cur" : ""}"><button class="linkish" data-yt="${i}">${ytP && i === ytIdx && on ? "🔊 " : "▶ "}${esc(v[2])}</button></li>`).join("");
+  }
+  function bindYt() {
+    drawYt();
+    $("#yg-yt-list").onclick = (e) => { const b = e.target.closest("[data-yt]"); if (b) ytPlay(+b.dataset.yt); };
+    ytP = null;   // the card was re-rendered: a new player is made on the next play
   }
 
   function render() {
     stopJob();
     const opt = (arr, sel, lab = (v) => v) => arr.map((v) => `<option value="${v}" ${v === sel ? "selected" : ""}>${lab(v)}</option>`).join("");
     root.innerHTML = `
-      <div class="leaf-card"><h3>🏪 ${s("bg")}</h3><p class="muted small">${s("bg_help")}</p>
+      <div class="leaf-card"><h3>🏪 ${s("bg")}</h3>
+        <h4>🎼 ${s("lib")}</h4><p class="muted small">${s("lib_help")}</p>
+        <div id="yg-lib-list"></div>
+        <h4>📺 ${s("yt")}</h4><p class="muted small">${s("yt_help")}</p>
+        <div id="yg-yt-player" class="yg-yt"></div><ol class="yg-list" id="yg-yt-list"></ol>
+        <h4>📁 ${s("own")}</h4><p class="muted small">${s("bg_help")}</p>
         <label class="primary file-btn">${s("add")}<input type="file" id="yg-bg-file" accept="audio/*" multiple hidden></label>
         <div id="yg-bg-list"></div></div>
       <div class="leaf-card"><h3>🎶 ${s("mus")}</h3><p class="muted small">${s("mus_help")}</p>
@@ -476,9 +591,9 @@
         <p class="dosham-note">⚠ ${s("caution")}</p></div>`;
     drawMusic();
     $("#yg-mus-list").onclick = (e) => { const b = e.target.closest("[data-mus]"); if (b) toggle(b.dataset.mus); };
-    bindBg();
+    bindBg(); bindYt();
     $("#yg-raga").onchange = (e) => { raga = e.target.value; localStorage.setItem("yoga_raga", raga); };
-    $("#yg-vol").oninput = (e) => { localStorage.setItem("yoga_vol", e.target.value); if (master) master.gain.setTargetAtTime(+e.target.value, ctx.currentTime, 0.05); bgAudio.volume = +e.target.value; };
+    $("#yg-vol").oninput = (e) => { localStorage.setItem("yoga_vol", e.target.value); if (master) master.gain.setTargetAtTime(+e.target.value, ctx.currentTime, 0.05); bgAudio.volume = +e.target.value; try { if (ytP && ytP.setVolume) ytP.setVolume(Math.round(100 * e.target.value)); } catch {} };
     $("#yg-sleep").onchange = (e) => { clearTimeout(sleepT); const m = +e.target.value; if (m) sleepT = setTimeout(stopAll, m * 60000); };
     $("#yg-stopall").onclick = stopAll;
     $("#yg-med-go").onclick = runMed; $("#yg-br-go").onclick = runBreath; $("#yg-sn-go").onclick = runSurya;
