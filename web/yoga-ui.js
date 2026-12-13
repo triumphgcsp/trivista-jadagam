@@ -445,7 +445,8 @@
   const libPage = (t) => "https://commons.wikimedia.org/wiki/File:" + t[4].split("/").pop();
   // Person's own YouTube picks (standard YouTube embed, played in the page; nothing is downloaded). [video id, start second, title]
   const YT = [["ugG3qiHWEak", 0, "Krishna Flute & Sitar · Healing Raga Studio"], ["N-ec5NAOlGw", 0, "Venkateshwara Aishwarya mantra · Mystic Amara"],
-    ["0gg1Y-Q7_sk", 728, "Om Saravanabava · Sri Sampoornam Bhakti"], ["mYG6IfAT4rA", 0, "432Hz Krishna Flute · Bhagwat Dhun"], ["_MBsAY6NF7E", 0, "OM Mantra · Aanmiga Arul"]];
+    ["0gg1Y-Q7_sk", 728, "Om Saravanabava · Sri Sampoornam Bhakti"], ["mYG6IfAT4rA", 0, "432Hz Krishna Flute · Bhagwat Dhun"], ["_MBsAY6NF7E", 0, "OM Mantra · Aanmiga Arul"],
+    ["gaGzFc6Jsck", 0, "Relaxing Veena & Tabla · Shanthi Frequencies"]];
 
   // ---------- background playlist: free library + own files (IndexedDB on this device) ----------
   const DB = () => new Promise((ok, no) => { const r = indexedDB.open("trivista_music", 1); r.onupgradeneeded = () => r.result.createObjectStore("t", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
