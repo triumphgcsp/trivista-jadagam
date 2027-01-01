@@ -26,10 +26,11 @@ const births = [
   { name: "D", date: "1975-06-21", time: "14:10", lat: 51.5, lon: -0.12, tz: "Europe/London", place: "London" },
   { name: "E", date: "2024-02-29", time: "12:00", lat: 1.35, lon: 103.82, tz: "Asia/Singapore", place: "Singapore" },
 ];
+const browserOnly = ({ extras, varga_predictions, ...c }) => c;  // parts the Python API does not have
 const langs = ["ta", "en", "te", "kn", "ml", "hi"];
 for (const b of births) for (const lang of langs) {
   const py = await post("/api/chart", { ...b, lang });
-  await cmp(`chart ${b.name} ${lang}`, py, E.buildChart({ ...b, lang }));
+  await cmp(`chart ${b.name} ${lang}`, py, browserOnly(E.buildChart({ ...b, lang })));
 }
 for (const lang of ["ta", "en"]) {  // other languages use regional calendars (browser only)
   for (const [d, lat, lon] of [["2026-12-06", 13.0827, 80.2707], ["2026-04-14", 11.6643, 78.146], ["2025-01-14", 9.9252, 78.1198], ["2024-08-02", 10.79, 78.7]]) {
