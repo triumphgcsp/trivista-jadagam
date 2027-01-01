@@ -5,3 +5,10 @@ workers_dev = true
 
 [ai]
 binding = "AI"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 8
+  period = 60

@@ -1,11 +1,9 @@
 # Deploys TRIVISTA AI (worker/) to the owner's Cloudflare account.
+# Run by hand, and only needed if the worker is not deployed through the Cloudflare connector.
 # Needs two repository secrets: CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" template) and CLOUDFLARE_ACCOUNT_ID.
 name: Deploy TRIVISTA AI
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["worker/**"]
 jobs:
   deploy:
     runs-on: ubuntu-latest
