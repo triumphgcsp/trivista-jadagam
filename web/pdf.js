@@ -40,6 +40,23 @@ function doshamHtml(D) {
     + `<p class="dnote">⚠ ${e(D.note)}</p>`;
 }
 
+// Predictions from D9, D10 and the related charts: D9 and D10 in full, the others with their marked periods.
+function vargaHtml(V, c, T) {
+  const colour = { g: "#1f5a28", m: "#7a5208", c: "#8a1c15" };
+  const kind = (x) => `<b style="color:${colour[x.kind]}">${e(x.kind_text)}</b>`;
+  const title = (v) => `${v.label.split(" ")[0]} · ${v.area}`;
+  const table = (v, list) => `<table><tr><th style="width:34%">${e(V.labels.period)}</th><th>${e(V.labels.result)}</th></tr>${list.map((p) => `<tr><td${p.current ? ' class="now"' : ""}><b>${p.key ? "★ " : ""}${e(p.dasa)} / ${e(p.lord)}</b><br>${e(p.start)} – ${e(p.end)} · ${e(p.age)}</td>`
+    + `<td>${kind(p)} ${e(p.text)}</td></tr>`).join("")}</table>`;
+  const pair = (a, b) => `<div class="charts">${[a, b].filter(Boolean).map((v) => chart(T, v.chart, c.rasi_names, v.label.split(" ")[0], c.name)).join("")}</div>`;
+  const body = (v, i) => `<h3 class="fcd">${e(title(v))} · ${kind(v)}</h3><p><b>${e(v.text)}</b></p>`
+    + `<table class="areas">${v.facts.map((f) => `<tr><th>${e(f.label)}</th><td>${e(f.text)}</td></tr>`).join("")}</table>`
+    + (v.margin ? `<p class="dnote">${e(v.margin)}</p>` : "")
+    + (v.none ? `<p>${e(v.none)}</p>` : table(v, i < 2 ? v.periods : v.periods.filter((p) => p.kind !== "m" && p.key).slice(0, 6)));
+  let out = `<h2>${e(V.title)}</h2><p>${e(V.intro)}</p><p>★ ${e(V.labels.key)}</p>`;
+  V.charts.forEach((v, i) => { out += (i % 2 === 0 ? pair(v, V.charts[i + 1]) : "") + body(v, i); });
+  return `${out}<p class="dnote">⚠ ${e(V.note)}</p>`;
+}
+
 export function buildHtml(c, lang, T) {
   const L = T.report.labels[lang] || T.report.labels.ta;
   const RETRO = T.report.retro[lang] ?? " (R)";
@@ -83,6 +100,7 @@ ${chart(T, c.navamsa_chart, c.rasi_names, L.navamsa, c.name)}</div>
 <h2>${L.planets}</h2>
 <table><tr><th>${L.planet}</th><th>${L.rasi}</th><th>${L.degree}</th><th>${L.star}</th><th>${L.padam}</th><th>${L.navamsa}</th></tr>${planets}</table>
 ${doshamHtml(c.dosham)}
+${vargaHtml(c.varga_predictions, c, T)}
 <h2>${L.forecast}</h2>
 <p>${fc.from} – ${fc.to}</p>
 ${fcRows}

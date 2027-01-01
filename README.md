@@ -17,6 +17,8 @@ Plan: https://claude.ai/artifact/8dEnczRbg63fZ4VK6FpbwY
 - Light and dark themes
 - A free jadagam PDF download, made by headless Chrome or Chromium so that Tamil text displays correctly (`POST /api/chart/pdf`)
 - Marriage porutham with all 10 checks; Rajju and Vedhai are marked as critical. Each person can be entered by birth details, or by nakshatra and rasi when the birth time is unknown (`POST /api/porutham`)
+- Future predictions from D9 Navamsa and D10 Dasamsa, plus D3, D4, D7, D12, D20 and D24, for every dasa-bhukti of the next 30 years, on the site and in the browser PDF (rules in `web/engine.js`, sample texts in `web/varga-text.js`)
+- A question box that answers from the calculated chart in the browser, with no AI service, token or limit (`web/ask-ui.js`)
 - Name numerology using the Chaldean system: name, birth and destiny numbers, letter values, and the numbers and letters that suit the person (`GET /api/numerology`)
 - Bundled fonts (Cinzel, Noto Sans Tamil, Noto Serif Tamil) and the TRIVISTA / ட்ரீவிஸ்டா logo in `web/brand/`
 
@@ -37,6 +39,7 @@ python3 -m venv venv && . venv/bin/activate
 pip install -r requirements.txt
 uvicorn api.main:app --reload       # open http://localhost:8000
 pytest -q                           # 27 tests
+node --experimental-default-type=module tests/varga.mjs    # divisional-chart predictions and question box
 ```
 
 If pyswisseph fails to build with an `install_layout` error, upgrade pip, setuptools and wheel inside the virtual environment first.

@@ -183,7 +183,7 @@ function ampm(hhmm) {
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 function renderChart(d) {
-  lastChart = d; $("#ai-btn-top").textContent = (CHAT_TX[lang] || CHAT_TX.en).title; $("#ai-btn-top").hidden = !TRIVISTA_AI_URL; $("#ai-box").hidden = true; aiChatReset();
+  lastChart = d; $("#ai-btn-top").textContent = chatTitle(); $("#ai-btn-top").hidden = false; $("#ai-box").hidden = true; aiChatReset();
   $("#result").hidden = false;
   const s = d.summary;
   $("#summary").innerHTML = `
@@ -206,6 +206,7 @@ function renderChart(d) {
       <ul>${it.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}${it.cancellations.map((r) => `<li class="ok">✓ ${esc(r)}</li>`).join("")}</ul></div>`).join("")
     + `<p class="dosham-note">⚠ ${esc(ds0.note)}</p>`;
   renderExtrasChart(d);
+  renderVargaPredictions(d);
   const areas = (list) => `<div class="areas">${list.map((a) =>
     `<div class="area area-${a.key}"><div class="k">${esc(a.label)}</div><p>${esc(a.text)}</p></div>`).join("")}</div>`;
   const fc = d.forecast;
@@ -257,6 +258,24 @@ $("#pdf-btn").addEventListener("click", async () => {
 });
 
 
+
+// Future predictions from D9, D10 and the related divisional charts (engine vargaPredictions).
+function renderVargaPredictions(d) {
+  const box = $("#varga-pred"), V = d.varga_predictions, L = V.labels;
+  const row = (p) => `<tr class="vp-${p.kind}${p.current ? " vp-now" : ""}"><td><b>${p.key ? "★ " : ""}${esc(p.dasa)} / ${esc(p.lord)}</b>${p.current ? ` <span class="badge">${esc(L.now)}</span>` : ""}<br>
+    <small>${esc(p.start)} → ${esc(p.end)}<br>${esc(p.age)}</small></td><td><b class="vp-kind">${esc(p.kind_text)}</b> ${esc(p.text)}<br><small>${esc(p.why)}</small></td></tr>`;
+  const head = `<tr><th>${esc(L.period)}</th><th>${esc(L.result)}</th></tr>`;
+  box.innerHTML = `<div class="leaf-card"><h3>🔮 ${esc(V.title)}</h3><p class="muted">${esc(V.intro)}</p><p class="muted small">★ ${esc(L.key)}</p>
+    ${V.charts.map((v, i) => `<details class="vp" ${i < 2 ? "open" : ""}><summary><span><b>${esc(v.label)}</b> · ${esc(v.area)}</span><span class="vp-tag vp-tag-${v.kind}">${esc(v.kind_text)}</span></summary>
+      <div class="vp-top"><div class="chart vp-chart" data-i="${i}"></div><div><p><b>${esc(v.text)}</b></p>
+        <ul>${v.facts.map((f) => `<li><b>${esc(f.label)}:</b> ${esc(f.text)}</li>`).join("")}</ul></div></div>
+      ${v.margin ? `<p class="dosham-note">⏱ ${esc(v.margin)}</p>` : ""}
+      ${v.none ? `<p class="muted">${esc(v.none)}</p>` : `<table class="vp-table">${head}${v.periods.slice(0, 8).map(row).join("")}</table>
+        ${v.periods.length > 8 ? `<details class="vp-more"><summary>${esc(L.all)} (${v.periods.length})</summary><table class="vp-table">${head}${v.periods.slice(8).map(row).join("")}</table></details>` : ""}`}
+    </details>`).join("")}
+    <p class="dosham-note">⚠ ${esc(V.note)}</p></div>`;
+  box.querySelectorAll(".vp-chart").forEach((el) => { const v = V.charts[el.dataset.i]; chartGrid(el, v.chart, d.rasi_names, v.label.split(" ")[0], d.name); });
+}
 
 // Sade Sati, Kaal Sarp, yogas, divisional charts and Ashtakavarga (engine chartExtras).
 let vargaPick = 10;
@@ -324,8 +343,7 @@ function aiPrompt(d) {
   return lines.join("\n");
 }
 $("#ai-btn-top").addEventListener("click", () => {
-  if (TRIVISTA_AI_URL && !$("#ai-chat").hidden) { $("#ai-chat").scrollIntoView({ behavior: "smooth" }); return; }
-  $("#ai-btn").click(); setTimeout(() => $("#ai-box").scrollIntoView({ behavior: "smooth" }), 150);
+  $("#ai-chat").scrollIntoView({ behavior: "smooth" });
 });
 $("#ai-btn").addEventListener("click", async () => {
   if (!lastChart) return;
@@ -343,7 +361,8 @@ $("#ai-btn").addEventListener("click", async () => {
   $("#ai-copy").onclick = copy;
 });
 
-// ---------- TRIVISTA AI chat (Cloudflare Worker in worker/trivista-ai.js; hidden until its address is set) ----------
+// ---------- Question box: answered in the browser by ask-ui.js, with no token or limit. When the TRIVISTA AI
+// worker address (worker/trivista-ai.js) is set, the AI answers first and ask-ui.js takes over if it fails. ----------
 const TRIVISTA_AI_URL = "";
 const CHAT_TX = {
   ta: { title: "🤖 TRIVISTA AI ஜோதிடர்", ph: "உங்கள் கேள்வியை எழுதுங்கள்…", send: "அனுப்பு", wait: "யோசிக்கிறது…", you: "நீங்கள்",
@@ -372,16 +391,18 @@ const CHAT_TX = {
     q: ["मेरा करियर कैसा रहेगा?", "मेरा विवाह कब होगा?", "वर्तमान दशा-अंतर्दशा का फल क्या है?", "मेरे लिए कौन सा उपाय ठीक है?"] },
 };
 let chatLog = [];
+const askText = (k) => ASK_TX[k][Math.max(0, ASK_LANGS.indexOf(lang))];
+const chatTitle = () => (TRIVISTA_AI_URL ? (CHAT_TX[lang] || CHAT_TX.en).title : askText("title"));
 function aiChatReset() {
   const box = $("#ai-chat");
-  chatLog = [];
-  if (!TRIVISTA_AI_URL || !lastChart) { box.hidden = true; return; }
+  chatLog = []; askState = { topic: null, shown: 0 };
+  if (!lastChart) { box.hidden = true; return; }
   const c = CHAT_TX[lang] || CHAT_TX.en;
   box.hidden = false;
-  box.innerHTML = `<h3>${c.title}</h3><div class="chat-log" id="chat-log"></div>
-    <div class="tagrow">${c.q.map((q) => `<button class="tag" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+  box.innerHTML = `<h3>${chatTitle()}</h3><div class="chat-log" id="chat-log"></div>
+    <div class="tagrow">${c.q.map((q) => `<button class="tag" data-q="${esc(q)}">${esc(q)}</button>`).join("")}<button class="tag" data-q="${esc(askText("more"))}">${esc(askText("more"))} ▸</button></div>
     <form class="chat-form" id="chat-form"><input id="chat-in" maxlength="400" placeholder="${esc(c.ph)}" autocomplete="off"><button class="primary" id="chat-send">${c.send}</button></form>
-    <p class="muted small">⚠ ${esc(c.note)}</p>`;
+    <p class="muted small">⚠ ${esc(TRIVISTA_AI_URL ? c.note : askText("note"))}</p>`;
   box.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => aiAsk(b.dataset.q)));
   $("#chat-form").onsubmit = (e) => { e.preventDefault(); const v = $("#chat-in").value.trim(); if (v) { $("#chat-in").value = ""; aiAsk(v); } };
 }
@@ -389,19 +410,21 @@ function drawChat(pending) {
   const c = CHAT_TX[lang] || CHAT_TX.en;
   $("#chat-log").innerHTML = chatLog.map((m) => `<div class="msg ${m.role}">${m.role === "user" ? `<b>${c.you}:</b> ` : ""}${esc(m.content).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</div>`).join("")
     + (pending ? `<div class="msg assistant muted">${c.wait}</div>` : "");
-  $("#chat-log").scrollTop = 1e9;
+  const log = $("#chat-log"), asked = [...log.querySelectorAll(".msg.user")].at(-1);   // show a long answer from its start
+  log.scrollTop = asked ? asked.offsetTop - log.offsetTop : 1e9;
 }
 async function aiAsk(q) {
   const c = CHAT_TX[lang] || CHAT_TX.en, btn = $("#chat-send");
   if (btn.disabled) return;
+  if (!TRIVISTA_AI_URL) { chatLog.push({ role: "user", content: q }, { role: "assistant", content: askAnswer(q) }); drawChat(false); return; }
   chatLog.push({ role: "user", content: q }); drawChat(true); btn.disabled = true;
   try {
     const r = await fetch(TRIVISTA_AI_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ lang, chart: aiPrompt(lastChart).split("\n\n").slice(1).join("\n\n"), messages: chatLog.filter((m) => !m.err) }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.reply) chatLog.push({ role: "assistant", content: j.reply });
-    else chatLog.push({ role: "assistant", content: j.error === "limit" ? c.limit : c.fail, err: true });
-  } catch (e) { chatLog.push({ role: "assistant", content: c.fail, err: true }); }
+    else chatLog.push({ role: "assistant", content: askAnswer(q), err: true });
+  } catch (e) { chatLog.push({ role: "assistant", content: askAnswer(q), err: true }); }
   btn.disabled = false; drawChat(false);
 }
 // ---------- Porutham ----------

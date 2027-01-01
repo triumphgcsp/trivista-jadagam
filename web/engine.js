@@ -6,6 +6,7 @@ import SwissEph from "./vendor/swisseph/src/swisseph.js";
 
 let swe = null;
 let T = null;
+let VX = null; // varga-text.js: texts of the divisional-chart predictions
 
 const NAK_SPAN = 360 / 27;
 const PADA_SPAN = NAK_SPAN / 4;
@@ -29,6 +30,7 @@ export class ApiError extends Error {
 export async function init(tables) {
   if (swe) return;
   T = tables || await fetch(new URL("data/tables.json" + new URL(import.meta.url).search, import.meta.url)).then((r) => r.json());
+  VX = await import(new URL("varga-text.js" + new URL(import.meta.url).search, import.meta.url).href);
   const s = new SwissEph();
   await s.initSwissEph();
   swe = s;
@@ -319,6 +321,7 @@ function vargaSign(lon, n) {
   switch (n) {
     case 2: return (d < 15) === odd ? 4 : 3;
     case 3: return mod(s + 4 * part(10), 12);
+    case 4: return mod(s + 3 * part(7.5), 12);
     case 7: return mod(s + (odd ? 0 : 6) + part(30 / 7), 12);
     case 9: return navamsaSign(lon);
     case 10: return mod(s + (odd ? 0 : 8) + part(3), 12);
@@ -331,7 +334,7 @@ function vargaSign(lon, n) {
   }
   return s;
 }
-const VARGAS = [[2, "D2 Hora"], [3, "D3 Drekkana"], [7, "D7 Saptamsa"], [10, "D10 Dasamsa"], [12, "D12 Dwadasamsa"], [16, "D16 Shodasamsa"],
+const VARGAS = [[2, "D2 Hora"], [3, "D3 Drekkana"], [4, "D4 Chaturthamsa"], [7, "D7 Saptamsa"], [9, "D9 Navamsa"], [10, "D10 Dasamsa"], [12, "D12 Dwadasamsa"], [16, "D16 Shodasamsa"],
   [20, "D20 Vimsamsa"], [24, "D24 Chaturvimsamsa"], [30, "D30 Trimsamsa"], [60, "D60 Shashtyamsa"]];
 
 // Saturn's sign segments between two Julian days (boundaries found to about a minute).
@@ -501,6 +504,78 @@ function chartExtras(c, lang, nowMs, tz) {
   return { tara: taraTable(c, lang, nowMs), saturn, kaal_sarp: kaal, yogas, vargas: { title: x("head_varga"), list: vargas }, ashtakavarga, note: x("note") };
 }
 
+// ---------- predictions from D9, D10 and the related divisional charts ----------
+// Each graha gets a strength in a varga: house from the varga lagna (kendra/trikona/2/11 = +1, 8/12 = -1,
+// 6 = -1 except D10, where the 6th is service), dignity (exalted +2, own +1, debilitated -2), vargottama +1 in D9.
+// A bhukti scores 2 x bhukti lord + 1 x dasa lord: >= 3 favourable, <= -2 careful, else mixed.
+const VARGA_PRED = [9, 10, 3, 4, 7, 12, 20, 24];
+const YEAR_MS = DASA_YEAR_DAYS * DAY_MS;
+function vargaStrength(key, n, by) {
+  const s = vargaSign(by[key].longitude, n), house = mod(s - vargaSign(by.lagna.longitude, n), 12) + 1;
+  let score = [1, 2, 4, 5, 7, 9, 10, 11].includes(house) ? 1 : house === 3 || (house === 6 && n === 10) || (house === 12 && n === 20) ? 0 : -1;
+  let dignity = null;
+  if (EXALT[key] === s) { dignity = "exalt"; score += 2; }
+  else if (OWN[key]?.includes(s)) { dignity = "own"; score += 1; }
+  else if (EXALT[key] !== undefined && mod(EXALT[key] + 6, 12) === s) { dignity = "debil"; score -= 2; }
+  const vargottama = n === 9 && s === by[key].rasi;
+  if (vargottama) score += 1;
+  return { sign: s, house, dignity, vargottama, score };
+}
+// Smallest change of birth time (1 to 5 minutes, either way) that moves the varga lagna to another sign.
+function lagnaMargins(c, lat, lon) {
+  const asc = (jd) => { lahiri(); return mod(swe.houses_ex(jd, swe.SEFLG_SIDEREAL, lat, lon, "P").ascmc[0], 360); };
+  const base = asc(c.jd), out = {};
+  for (let m = 1; m <= 5; m++) for (const sg of [-1, 1]) {
+    const l = asc(c.jd + sg * m / 1440);
+    for (const n of VARGA_PRED) if (!out[n] && vargaSign(l, n) !== vargaSign(base, n)) out[n] = m;
+  }
+  return out;
+}
+function vargaPredictions(c, lang, nowMs, horizon, tz, lat, lon) {
+  const li = Math.max(0, XL.indexOf(lang)), { VT, VP, PARTNER, FIELD } = VX;
+  const t = (k, o) => (o ? fill(VT[k][li], o) : VT[k][li]);
+  const PL = N("PLANET", lang), RS = N("RASI", lang), PS = N("PLANET_SHORT", lang);
+  const by = Object.fromEntries(c.bodies.map((b) => [b.key, b])), margins = lagnaMargins(c, lat, lon);
+  const charts = VARGA_PRED.map((n) => {
+    const P = VP[n], st = Object.fromEntries(BODY_KEYS.map((k) => [k, vargaStrength(k, n, by)]));
+    const L = vargaSign(by.lagna.longitude, n), lordOf = (h) => SIGN_LORD[mod(L + h - 1, 12)];
+    const place = (k) => `${PL[k]}: ${t("house", { n: st[k].house })}, ${RS[st[k].sign]}`
+      + [st[k].dignity, st[k].vargottama && "vargottama"].filter(Boolean).map((d) => ` (${t(d)})`).join("");
+    const inHouse = (h) => BODY_KEYS.filter((k) => st[k].house === h);
+    const facts = [{ label: t("lagna"), text: `${RS[L]} · ${t("lord")} ${place(lordOf(1))}` }];
+    for (const h of P.keys) {
+      const here = inHouse(h);
+      facts.push({ label: t("house", { n: h }).replace(/^./, (ch) => ch.toUpperCase()), text: `${RS[mod(L + h - 1, 12)]} · ${t("lord")} ${place(lordOf(h))}`
+        + (here.length ? ` · ${t("in_house")}: ${here.map((k) => PL[k]).join(", ")}` : "") });
+    }
+    facts.push({ label: t("karaka"), text: P.karaka.map(place).join(" · ") });
+    // Strongest planet in the main house, else its lord.
+    const main = inHouse(P.keys[0]).sort((a, b) => st[b].score - st[a].score)[0] || lordOf(P.keys[0]);
+    if (n === 9) facts.push({ label: t("partner"), text: `${PARTNER[main][li]} (${PL[main]})` });
+    if (n === 10) facts.push({ label: t("field"), text: `${FIELD[main][li]} (${PL[main]})` });
+    const judges = [...new Set([lordOf(1), ...P.keys.map(lordOf), ...P.karaka])];
+    const avg = judges.reduce((a, k) => a + st[k].score, 0) / judges.length;
+    const kind = avg >= 1 ? "g" : avg < 0 ? "c" : "m";
+    const linked = new Set([...P.keys.map(lordOf), ...P.keys.flatMap(inHouse), ...P.karaka]);
+    const from = c.utc + P.ages[0] * YEAR_MS, to = c.utc + P.ages[1] * YEAR_MS, periods = [];
+    for (const d of c.dasas) for (const b of d.bhuktis) {
+      const s = Math.max(b.start, from, nowMs), e = Math.min(b.end, to, horizon);
+      if (s >= e) continue;
+      const score = 2 * st[b.lord].score + st[d.lord].score, k = score >= 3 ? "g" : score <= -2 ? "c" : "m";
+      const age = (ms) => Math.floor((ms - c.utc) / YEAR_MS), a0 = age(s), a1 = age(e);
+      periods.push({ dasa: PL[d.lord], lord: PL[b.lord], start: localDate(Math.max(b.start, from), tz), end: localDate(Math.min(b.end, to), tz),
+        age: t("age", { a: a0 === a1 ? a0 : `${a0}–${a1}` }), current: b.start <= nowMs && nowMs < b.end, kind: k, kind_text: t(k), score,
+        key: linked.has(b.lord), why: [...new Set([d.lord, b.lord])].map(place).join(" · "), text: k === "m" ? t("mixed") : P.per[k][li] });
+    }
+    const boxes = Object.fromEntries([...Array(12).keys()].map((i) => [String(i), []]));
+    for (const b of c.bodies) boxes[vargaSign(b.longitude, n)].push(PS[b.key]);
+    return { n, label: VARGAS.find((v) => v[0] === n)[1], area: P.area[li], chart: boxes, facts, kind, kind_text: t(kind), text: P.read[kind][li],
+      margin: margins[n] ? t("margin", { m: margins[n] }) : "", none: periods.length ? "" : t("none"), periods };
+  });
+  const labels = Object.fromEntries(["period", "dates", "result", "key", "all", "now"].map((k) => [k, t(k)]));
+  return { title: t("title"), intro: t("intro"), note: t("note"), labels, charts };
+}
+
 export function buildChart(inp, nowMs = Date.now()) {
   checkBirth(inp);
   const lang = langOrDefault(inp.lang || "ta");
@@ -551,6 +626,7 @@ export function buildChart(inp, nowMs = Date.now()) {
     forecast: { years: FORECAST_YEARS, from: localDate(nowMs, tz), to: localDate(horizon, tz), periods: forecast },
     dosham: doshamCheck(Object.fromEntries(c.bodies.map((b) => [b.key, b.rasi])), lang, PL, RS),
     extras: chartExtras(c, lang, nowMs, tz),
+    varga_predictions: vargaPredictions(c, lang, nowMs, horizon, tz, +inp.lat, +inp.lon),
     disclaimer: T.disclaimer[lang],
   };
 }
