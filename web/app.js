@@ -366,28 +366,28 @@ $("#ai-btn").addEventListener("click", async () => {
 const TRIVISTA_AI_URL = "";
 const CHAT_TX = {
   ta: { title: "🤖 TRIVISTA AI ஜோதிடர்", ph: "உங்கள் கேள்வியை எழுதுங்கள்…", send: "அனுப்பு", wait: "யோசிக்கிறது…", you: "நீங்கள்",
-    limit: "இன்றைய இலவச AI அளவு முடிந்தது. நாளை முயலவும், அல்லது மேலே உள்ள 'AI ஜோதிடரிடம் கேள்' பொத்தானைப் பயன்படுத்தவும்.", fail: "பதில் கிடைக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயலவும்.",
-    note: "TRIVISTA AI உங்கள் ஜாதகத்தை விளக்க மட்டுமே; பதில்கள் வழிகாட்டல் மட்டுமே. உரையாடல் எங்கும் சேமிக்கப்படுவதில்லை.",
+    limit: "இன்றைய இலவச AI அளவு முடிந்தது. இந்தப் பதில் ஜாதகக் கணக்கிலிருந்து:", fail: "AI இப்போது பதில் தரவில்லை. இந்தப் பதில் ஜாதகக் கணக்கிலிருந்து:",
+    note: "பதில் தயாரிக்க உங்கள் கேள்வியும் ஜாதகக் கணக்கும் Cloudflare AI சேவைக்கு அனுப்பப்படும்; பெயர், பிறந்த தேதி, நேரம், இடம் அனுப்பப்படாது. TRIVISTA எதையும் சேமிப்பதில்லை. AI தவறு செய்யலாம்; பதில்கள் வழிகாட்டல் மட்டுமே.",
     q: ["என் தொழில் எப்படி இருக்கும்?", "திருமணம் எப்போது நடக்கும்?", "இப்போதைய தசை-புக்தி பலன் என்ன?", "எனக்கு ஏற்ற பரிகாரம் என்ன?"] },
   en: { title: "🤖 TRIVISTA AI astrologer", ph: "Type your question…", send: "Send", wait: "Thinking…", you: "You",
-    limit: "Today's free AI limit is used up. Try tomorrow, or use the 'Ask an AI astrologer' button above.", fail: "No answer came back. Please try again in a little while.",
-    note: "TRIVISTA AI only explains your chart; answers are guidance. Nothing is saved.",
+    limit: "Today's free AI limit is used up. This answer comes from the chart calculation:", fail: "The AI did not answer just now. This answer comes from the chart calculation:",
+    note: "To make an answer, your question and chart results go to Cloudflare's AI service; your name and birth date, time and place are not sent. TRIVISTA saves nothing. AI can make mistakes; answers are guidance only.",
     q: ["How will my career go?", "When will I marry?", "What does my current dasa-bhukti bring?", "Which remedy suits me?"] },
   te: { title: "🤖 TRIVISTA AI జ్యోతిష్కుడు", ph: "మీ ప్రశ్న రాయండి…", send: "పంపు", wait: "ఆలోచిస్తోంది…", you: "మీరు",
-    limit: "నేటి ఉచిత AI పరిమితి ముగిసింది. రేపు ప్రయత్నించండి, లేదా పై 'AI జ్యోతిష్కుడిని అడగండి' బటన్ వాడండి.", fail: "సమాధానం రాలేదు. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.",
-    note: "TRIVISTA AI మీ జాతకాన్ని వివరిస్తుంది మాత్రమే; సమాధానాలు మార్గదర్శనం మాత్రమే. ఏదీ సేవ్ చేయబడదు.",
+    limit: "నేటి ఉచిత AI పరిమితి ముగిసింది. ఈ సమాధానం జాతక గణన నుండి:", fail: "AI ఇప్పుడు సమాధానం ఇవ్వలేదు. ఈ సమాధానం జాతక గణన నుండి:",
+    note: "సమాధానం కోసం మీ ప్రశ్న, జాతక గణన Cloudflare AI సేవకు వెళ్తాయి; పేరు, పుట్టిన తేదీ, సమయం, స్థలం పంపబడవు. TRIVISTA ఏదీ సేవ్ చేయదు. AI తప్పులు చేయవచ్చు; సమాధానాలు మార్గదర్శనం మాత్రమే.",
     q: ["నా వృత్తి ఎలా ఉంటుంది?", "వివాహం ఎప్పుడు?", "ప్రస్తుత దశ-భుక్తి ఫలితం ఏమిటి?", "నాకు తగిన పరిహారం ఏమిటి?"] },
   kn: { title: "🤖 TRIVISTA AI ಜ್ಯೋತಿಷಿ", ph: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಬರೆಯಿರಿ…", send: "ಕಳುಹಿಸಿ", wait: "ಯೋಚಿಸುತ್ತಿದೆ…", you: "ನೀವು",
-    limit: "ಇಂದಿನ ಉಚಿತ AI ಮಿತಿ ಮುಗಿದಿದೆ. ನಾಳೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಮೇಲಿನ 'AI ಜ್ಯೋತಿಷಿಯನ್ನು ಕೇಳಿ' ಬಟನ್ ಬಳಸಿ.", fail: "ಉತ್ತರ ಬರಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    note: "TRIVISTA AI ನಿಮ್ಮ ಜಾತಕವನ್ನು ವಿವರಿಸುತ್ತದೆ ಮಾತ್ರ; ಉತ್ತರಗಳು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಏನೂ ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+    limit: "ಇಂದಿನ ಉಚಿತ AI ಮಿತಿ ಮುಗಿದಿದೆ. ಈ ಉತ್ತರ ಜಾತಕ ಲೆಕ್ಕದಿಂದ:", fail: "AI ಈಗ ಉತ್ತರಿಸಲಿಲ್ಲ. ಈ ಉತ್ತರ ಜಾತಕ ಲೆಕ್ಕದಿಂದ:",
+    note: "ಉತ್ತರಕ್ಕಾಗಿ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಮತ್ತು ಜಾತಕ ಲೆಕ್ಕ Cloudflare AI ಸೇವೆಗೆ ಹೋಗುತ್ತವೆ; ಹೆಸರು, ಹುಟ್ಟಿದ ದಿನಾಂಕ, ಸಮಯ, ಸ್ಥಳ ಕಳುಹಿಸುವುದಿಲ್ಲ. TRIVISTA ಏನನ್ನೂ ಉಳಿಸುವುದಿಲ್ಲ. AI ತಪ್ಪು ಮಾಡಬಹುದು; ಉತ್ತರಗಳು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ.",
     q: ["ನನ್ನ ವೃತ್ತಿ ಹೇಗಿರುತ್ತದೆ?", "ಮದುವೆ ಯಾವಾಗ?", "ಈಗಿನ ದಶೆ-ಭುಕ್ತಿ ಫಲ ಏನು?", "ನನಗೆ ಸೂಕ್ತ ಪರಿಹಾರ ಯಾವುದು?"] },
   ml: { title: "🤖 TRIVISTA AI ജ്യോതിഷി", ph: "നിങ്ങളുടെ ചോദ്യം എഴുതുക…", send: "അയയ്ക്കുക", wait: "ചിന്തിക്കുന്നു…", you: "നിങ്ങൾ",
-    limit: "ഇന്നത്തെ സൗജന്യ AI പരിധി കഴിഞ്ഞു. നാളെ ശ്രമിക്കുക, അല്ലെങ്കിൽ മുകളിലെ 'AI ജ്യോതിഷിയോട് ചോദിക്കുക' ബട്ടൺ ഉപയോഗിക്കുക.", fail: "മറുപടി കിട്ടിയില്ല. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
-    note: "TRIVISTA AI നിങ്ങളുടെ ജാതകം വിശദീകരിക്കുക മാത്രം; ഉത്തരങ്ങൾ മാർഗ്ഗനിർദ്ദേശം മാത്രം. ഒന്നും സൂക്ഷിക്കുന്നില്ല.",
+    limit: "ഇന്നത്തെ സൗജന്യ AI പരിധി കഴിഞ്ഞു. ഈ മറുപടി ജാതക കണക്കിൽ നിന്ന്:", fail: "AI ഇപ്പോൾ മറുപടി തന്നില്ല. ഈ മറുപടി ജാതക കണക്കിൽ നിന്ന്:",
+    note: "മറുപടിക്കായി നിങ്ങളുടെ ചോദ്യവും ജാതക കണക്കും Cloudflare AI സേവനത്തിലേക്ക് പോകും; പേര്, ജനന തീയതി, സമയം, സ്ഥലം അയയ്ക്കില്ല. TRIVISTA ഒന്നും സൂക്ഷിക്കുന്നില്ല. AI-ക്ക് തെറ്റുപറ്റാം; മറുപടികൾ മാർഗ്ഗനിർദ്ദേശം മാത്രം.",
     q: ["എന്റെ തൊഴിൽ എങ്ങനെയാകും?", "വിവാഹം എപ്പോൾ?", "ഇപ്പോഴത്തെ ദശ-അപഹാര ഫലം എന്ത്?", "എനിക്ക് യോജിച്ച പരിഹാരം എന്ത്?"] },
   hi: { title: "🤖 TRIVISTA AI ज्योतिषी", ph: "अपना प्रश्न लिखें…", send: "भेजें", wait: "सोच रहा है…", you: "आप",
-    limit: "आज की मुफ़्त AI सीमा समाप्त हो गई। कल प्रयास करें, या ऊपर 'AI ज्योतिषी से पूछें' बटन का उपयोग करें।", fail: "उत्तर नहीं मिला। थोड़ी देर बाद फिर प्रयास करें।",
-    note: "TRIVISTA AI केवल आपकी कुंडली समझाता है; उत्तर केवल मार्गदर्शन हैं। कुछ भी सहेजा नहीं जाता।",
+    limit: "आज की मुफ़्त AI सीमा समाप्त हो गई। यह उत्तर कुंडली की गणना से है:", fail: "AI ने अभी उत्तर नहीं दिया। यह उत्तर कुंडली की गणना से है:",
+    note: "उत्तर के लिए आपका प्रश्न और कुंडली की गणना Cloudflare AI सेवा को जाती है; नाम, जन्म तिथि, समय और स्थान नहीं भेजे जाते। TRIVISTA कुछ नहीं सहेजता। AI से गलती हो सकती है; उत्तर केवल मार्गदर्शन हैं।",
     q: ["मेरा करियर कैसा रहेगा?", "मेरा विवाह कब होगा?", "वर्तमान दशा-अंतर्दशा का फल क्या है?", "मेरे लिए कौन सा उपाय ठीक है?"] },
 };
 let chatLog = [];
@@ -413,18 +413,39 @@ function drawChat(pending) {
   const log = $("#chat-log"), asked = [...log.querySelectorAll(".msg.user")].at(-1);   // show a long answer from its start
   log.scrollTop = asked ? asked.offsetTop - log.offsetTop : 1e9;
 }
+// What the AI gets: calculated chart results only. Name and birth date, time and place stay in the browser.
+function aiFacts(d) {
+  const cur = d.dasas.find((x) => x.current), bh = cur?.bhuktis.find((b) => b.current);
+  return [
+    `Today: ${new Date().toLocaleDateString("en-CA")}`,
+    `Lagnam: ${d.summary.lagnam} | Moon rasi: ${d.summary.rasi} | Star: ${d.summary.nakshatra} pada ${d.summary.padam}`,
+    "Planets (rasi, degree, star, pada, navamsa):",
+    ...d.planets.map((p) => `- ${p.name}${p.retrograde ? " (R)" : ""}: ${p.rasi} ${p.degree}, ${p.nakshatra} ${p.padam}, navamsa ${p.navamsa}`),
+    `Current: ${cur ? `${cur.lord} dasa (until ${cur.end})` : "-"}${bh ? `, ${bh.lord} bhukti (${bh.start} to ${bh.end})` : ""}`,
+    "Coming periods:", ...d.forecast.periods.slice(0, 12).map((p) => `- ${p.dasa}/${p.lord}: ${p.start} to ${p.end}${p.age ? ` (${p.age})` : ""}`),
+    "Dosham check:", ...d.dosham.items.map((it) => `- ${it.name}: ${it.status_text}`),
+  ].join("\n");
+}
 async function aiAsk(q) {
-  const c = CHAT_TX[lang] || CHAT_TX.en, btn = $("#chat-send");
+  const c = CHAT_TX[lang] || CHAT_TX.en, btn = $("#chat-send"), log = chatLog;
   if (btn.disabled) return;
-  if (!TRIVISTA_AI_URL) { chatLog.push({ role: "user", content: q }, { role: "assistant", content: askAnswer(q) }); drawChat(false); return; }
-  chatLog.push({ role: "user", content: q }); drawChat(true); btn.disabled = true;
+  const own = askAnswer(q), ask = { role: "user", content: q };   // the site's own reading: facts for the AI, and the fallback
+  log.push(ask);
+  // Lifespan and self-harm questions always get the fixed, careful reply.
+  if (!TRIVISTA_AI_URL || askTopics(q)[0] === "life") { ask.local = true; log.push({ role: "assistant", content: own, local: true }); drawChat(false); return; }
+  drawChat(true); btn.disabled = true;
+  let reply = "", why = c.fail;
   try {
-    const r = await fetch(TRIVISTA_AI_URL, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lang, chart: aiPrompt(lastChart).split("\n\n").slice(1).join("\n\n"), messages: chatLog.filter((m) => !m.err) }) });
+    const r = await fetch(TRIVISTA_AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(40000),
+      body: JSON.stringify({ lang, chart: aiFacts(lastChart), reading: own === askText("unknown") ? "" : own,
+        messages: log.filter((m) => !m.local).slice(-5).map(({ role, content }) => ({ role, content })) }) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.reply) chatLog.push({ role: "assistant", content: j.reply });
-    else chatLog.push({ role: "assistant", content: askAnswer(q), err: true });
-  } catch (e) { chatLog.push({ role: "assistant", content: askAnswer(q), err: true }); }
+    if (r.ok && j.reply) reply = j.reply;
+    else if (j.error === "limit") why = c.limit;
+  } catch (e) { /* offline or timed out: the site's own reading is shown */ }
+  if (log !== chatLog) return;   // a new jadagam was opened while waiting
+  if (reply) log.push({ role: "assistant", content: reply });
+  else { ask.local = true; log.push({ role: "assistant", content: `${why}\n${own}`, local: true }); }
   btn.disabled = false; drawChat(false);
 }
 // ---------- Porutham ----------

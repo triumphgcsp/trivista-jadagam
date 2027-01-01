@@ -18,7 +18,8 @@ Plan: https://claude.ai/artifact/8dEnczRbg63fZ4VK6FpbwY
 - A free jadagam PDF download, made by headless Chrome or Chromium so that Tamil text displays correctly (`POST /api/chart/pdf`)
 - Marriage porutham with all 10 checks; Rajju and Vedhai are marked as critical. Each person can be entered by birth details, or by nakshatra and rasi when the birth time is unknown (`POST /api/porutham`)
 - Future predictions from D9 Navamsa and D10 Dasamsa, plus D3, D4, D7, D12, D20 and D24, for every dasa-bhukti of the next 30 years, on the site and in the browser PDF (rules in `web/engine.js`, sample texts in `web/varga-text.js`)
-- A question box that answers from the calculated chart in the browser, with no AI service, token or limit (`web/ask-ui.js`)
+- TRIVISTA AI: a question box answered by an AI model on Cloudflare Workers AI (`worker/`). It gets the calculated chart results, never the name or birth date, time and place. Visitors need no token. It is on when `TRIVISTA_AI_URL` in `web/app.js` holds the worker's address
+- When the AI is off, fails or has used its free daily allowance, the same box answers from the calculated chart in the browser (`web/ask-ui.js`)
 - Name numerology using the Chaldean system: name, birth and destiny numbers, letter values, and the numbers and letters that suit the person (`GET /api/numerology`)
 - Bundled fonts (Cinzel, Noto Sans Tamil, Noto Serif Tamil) and the TRIVISTA / ட்ரீவிஸ்டா logo in `web/brand/`
 
@@ -40,6 +41,7 @@ pip install -r requirements.txt
 uvicorn api.main:app --reload       # open http://localhost:8000
 pytest -q                           # 27 tests
 node --experimental-default-type=module tests/varga.mjs    # divisional-chart predictions and question box
+node --experimental-default-type=module tests/ai.mjs       # TRIVISTA AI worker, with a stand-in model
 ```
 
 If pyswisseph fails to build with an `install_layout` error, upgrade pip, setuptools and wheel inside the virtual environment first.
