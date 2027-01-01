@@ -418,3 +418,20 @@ table.tara th, table.tara td { white-space: normal; vertical-align: top; }
 .yg-shl { display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; }
 .yg-shl input { width: auto !important; margin: 0; }
 .yg-lib { max-height: 340px; overflow-y: auto; padding-right: 4px; }
+
+/* Predictions from the divisional charts */
+#varga-pred .leaf-card { margin-top: 12px; }
+.vp { border-top: 1px solid var(--line); padding: 8px 0; }
+.vp > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; font-size: 1.05rem; padding: 4px 0; }
+.vp-tag { flex: none; font-weight: 700; font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; }
+.vp-tag-g { background: #d6ecd2; color: #1f5a28; } .vp-tag-m { background: #f7e6bf; color: #7a5208; } .vp-tag-c { background: #f6d5cf; color: #8a1c15; }
+.vp-top { display: grid; grid-template-columns: minmax(260px, 1fr) 1.2fr; gap: 16px; align-items: start; margin-top: 6px; }
+.vp-top ul { padding-left: 1.1rem; margin: .3rem 0; line-height: 1.6; }
+.vp-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.vp-table th, .vp-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: normal; }
+.vp-table td:first-child { width: 36%; border-left: 4px solid #c98a12; }
+.vp-table .vp-g td:first-child { border-left-color: #2e7d32; } .vp-table .vp-c td:first-child { border-left-color: #a3221b; }
+.vp-g .vp-kind { color: #1f5a28; } .vp-m .vp-kind { color: #7a5208; } .vp-c .vp-kind { color: #8a1c15; }
+.vp-now { background: #fff3dc; }
+.vp-more > summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
+@media (max-width: 640px) { .vp-top { grid-template-columns: 1fr; } .vp-table td:first-child { width: 42%; } }
